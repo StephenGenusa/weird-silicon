@@ -1,0 +1,37 @@
+{
+  "backing_file": "backing/qwen3_8b_wg_layer12.bin",
+  "backing_bytes": 100663296,
+  "shape": [12288, 4096],
+  "pages_per_layer": 24576,
+  "layer_slot": 0,
+  "omp_threads": 32,
+  "sha256_before": "d39ccadb07836d63a0b55040f37d194fad8b41aba4a07bf467fcd1e6341b8c35",
+  "sha256_after": "d39ccadb07836d63a0b55040f37d194fad8b41aba4a07bf467fcd1e6341b8c35",
+  "sha256_unchanged": true,
+  "adapter_a_remaps_in_layer": 660,
+  "adapter_b_remaps_in_layer": 722,
+  "setup_a_ms": 1.4397,
+  "setup_b_ms": 1.7113,
+  "hot_switch_ms": 1.8950,
+  "vmas_before": 32,
+  "vmas_after": 2690,
+  "bitwise_mismatches_a": 0,
+  "bitwise_mismatches_b": 0,
+  "changed_rows_a_vs_base": 616,
+  "changed_rows_b_vs_base": 672,
+  "distinct_rows_a_vs_b": 1228,
+  "gemv_median_ms": {
+    "base": 0.6281,
+    "mmu_adapter_a": 0.6306,
+    "copy_adapter_a": 0.6472,
+    "mmu_adapter_b": 0.6267,
+    "copy_adapter_b": 0.6436,
+    "overhead_a_pct": 0.402,
+    "overhead_b_pct": -0.219
+  },
+  "smaps_3proc_kb": {
+    "parent_3maps": {"rss": 296996, "pss": 59411, "shared_clean": 296544, "private_dirty": 56},
+    "child_a": {"rss": 98668, "pss": 19744, "shared_clean": 98496, "private_dirty": 24},
+    "child_b": {"rss": 98668, "pss": 19744, "shared_clean": 98496, "private_dirty": 24}
+  }
+}

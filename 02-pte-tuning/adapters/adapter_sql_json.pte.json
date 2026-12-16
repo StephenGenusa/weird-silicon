@@ -1,0 +1,20 @@
+{
+  "file": "adapters/adapter_sql_json.pte",
+  "bytes": 23384,
+  "kib": 22.836,
+  "mode": "swap",
+  "num_entries": 2919,
+  "layer_indices": [
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    30,
+    33
+  ],
+  "pages_per_layer": 24576,
+  "hidden_size": 4096,
+  "intermediate_size": 12288
+}

@@ -1,0 +1,573 @@
+{
+  "project": "frontier-round3 / PTE-TUNING",
+  "hardware": {
+    "cpu": "AMD EPYC 7642 48-Core (96 threads, 503 GiB RAM, AVX2+FMA)",
+    "gpu": "NVIDIA GeForce RTX 3090 24 GiB (CUDA_VISIBLE_DEVICES=1)",
+    "os_page_bytes": 4096,
+    "vm_max_map_count": 65530
+  },
+  "geometry": {
+    "Qwen3-0.6B": {
+      "model": "Qwen3-0.6B",
+      "path": "Qwen/Qwen3-0.6B",
+      "hidden_size": 1024,
+      "intermediate_size": 3072,
+      "num_hidden_layers": 28,
+      "torch_dtype": "bfloat16",
+      "linux_page_bytes": 4096,
+      "tensors": {
+        "gate_proj": {
+          "key": "model.layers.0.mlp.gate_proj.weight",
+          "shard": "model.safetensors",
+          "shape": [
+            3072,
+            1024
+          ],
+          "dtype": "BF16",
+          "elem_bytes": 2,
+          "row_bytes": 2048,
+          "total_bytes": 6291456,
+          "total_mib": 6.0,
+          "pages_total": 1536,
+          "exact_page_aligned": true,
+          "pages_per_row": 0.5,
+          "rows_per_page": 2.0,
+          "bf16_weights_per_page": 2048
+        },
+        "up_proj": {
+          "key": "model.layers.0.mlp.up_proj.weight",
+          "shard": "model.safetensors",
+          "shape": [
+            3072,
+            1024
+          ],
+          "dtype": "BF16",
+          "elem_bytes": 2,
+          "row_bytes": 2048,
+          "total_bytes": 6291456,
+          "total_mib": 6.0,
+          "pages_total": 1536,
+          "exact_page_aligned": true,
+          "pages_per_row": 0.5,
+          "rows_per_page": 2.0,
+          "bf16_weights_per_page": 2048
+        },
+        "down_proj": {
+          "key": "model.layers.0.mlp.down_proj.weight",
+          "shard": "model.safetensors",
+          "shape": [
+            1024,
+            3072
+          ],
+          "dtype": "BF16",
+          "elem_bytes": 2,
+          "row_bytes": 6144,
+          "total_bytes": 6291456,
+          "total_mib": 6.0,
+          "pages_total": 1536,
+          "exact_page_aligned": true,
+          "pages_per_row": 1.5,
+          "rows_per_page": 0.6666666666666666,
+          "bf16_weights_per_page": 2048
+        }
+      }
+    },
+    "Qwen3-8B": {
+      "model": "Qwen3-8B",
+      "path": "Qwen/Qwen3-8B",
+      "hidden_size": 4096,
+      "intermediate_size": 12288,
+      "num_hidden_layers": 36,
+      "torch_dtype": "bfloat16",
+      "linux_page_bytes": 4096,
+      "tensors": {
+        "gate_proj": {
+          "key": "model.layers.0.mlp.gate_proj.weight",
+          "shard": "model-00001-of-00005.safetensors",
+          "shape": [
+            12288,
+            4096
+          ],
+          "dtype": "BF16",
+          "elem_bytes": 2,
+          "row_bytes": 8192,
+          "total_bytes": 100663296,
+          "total_mib": 96.0,
+          "pages_total": 24576,
+          "exact_page_aligned": true,
+          "pages_per_row": 2.0,
+          "rows_per_page": 0.5,
+          "bf16_weights_per_page": 2048
+        },
+        "up_proj": {
+          "key": "model.layers.0.mlp.up_proj.weight",
+          "shard": "model-00001-of-00005.safetensors",
+          "shape": [
+            12288,
+            4096
+          ],
+          "dtype": "BF16",
+          "elem_bytes": 2,
+          "row_bytes": 8192,
+          "total_bytes": 100663296,
+          "total_mib": 96.0,
+          "pages_total": 24576,
+          "exact_page_aligned": true,
+          "pages_per_row": 2.0,
+          "rows_per_page": 0.5,
+          "bf16_weights_per_page": 2048
+        },
+        "down_proj": {
+          "key": "model.layers.0.mlp.down_proj.weight",
+          "shard": "model-00001-of-00005.safetensors",
+          "shape": [
+            4096,
+            12288
+          ],
+          "dtype": "BF16",
+          "elem_bytes": 2,
+          "row_bytes": 24576,
+          "total_bytes": 100663296,
+          "total_mib": 96.0,
+          "pages_total": 24576,
+          "exact_page_aligned": true,
+          "pages_per_row": 6.0,
+          "rows_per_page": 0.16666666666666666,
+          "bf16_weights_per_page": 2048
+        }
+      }
+    }
+  },
+  "cuda_vmm_probe": {
+    "device": "NVIDIA GeForce RTX 3090",
+    "cuda_driver_version": 13030,
+    "vmm_supported": true,
+    "granularity_minimum_bytes": 2097152,
+    "granularity_recommended_bytes": 2097152,
+    "granularity_mib": 2.0,
+    "ratio_vs_cpu_4kib": 512,
+    "qwen3_8b_gate_proj_cpu_pages": 24576,
+    "qwen3_8b_gate_proj_gpu_vmm_granules": 48,
+    "qwen3_8b_rows_per_gpu_vmm_granule": 256.0,
+    "live_2granule_swap_pass": true,
+    "mean_2granule_swap_latency_us": 152.81
+  },
+  "qwen3_0_6b_gate_sql_json": {
+    "adapted_layers": [
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23
+    ],
+    "runs": {
+      "base": {
+        "method": "base",
+        "adapter_bytes": 0,
+        "adapter_kib": 0.0,
+        "num_entries": null,
+        "raw_active_edits": null,
+        "test_nll": 1.77047,
+        "test_ppl": 5.8736,
+        "general_ppl": 7.1527,
+        "format_valid_rate": 0.0,
+        "schema_ok_rate": 0.0,
+        "exact_match_rate": 0.0,
+        "train_seconds": null,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 0.0,
+        "pct_of_lora_nll_gain": 0.0
+      },
+      "random_pte": {
+        "method": "random_pte",
+        "adapter_bytes": 16416,
+        "adapter_kib": 16.031,
+        "num_entries": 2048,
+        "raw_active_edits": null,
+        "test_nll": 2.13004,
+        "test_ppl": 8.4152,
+        "general_ppl": 11.0522,
+        "format_valid_rate": 0.0,
+        "schema_ok_rate": 0.0,
+        "exact_match_rate": 0.0,
+        "train_seconds": null,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 54.518,
+        "pct_of_lora_nll_gain": -20.89
+      },
+      "pte_remap": {
+        "method": "pte",
+        "adapter_bytes": 16416,
+        "adapter_kib": 16.031,
+        "num_entries": 2048,
+        "raw_active_edits": 8537,
+        "test_nll": 0.77959,
+        "test_ppl": 2.1806,
+        "general_ppl": 8.0479,
+        "format_valid_rate": 0.3333,
+        "schema_ok_rate": 0.0,
+        "exact_match_rate": 0.0,
+        "train_seconds": 96.18,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 12.516,
+        "pct_of_lora_nll_gain": 57.56
+      },
+      "pte_swap": {
+        "method": "pte",
+        "adapter_bytes": 5704,
+        "adapter_kib": 5.57,
+        "num_entries": 709,
+        "raw_active_edits": 709,
+        "test_nll": 0.30982,
+        "test_ppl": 1.3632,
+        "general_ppl": 7.9219,
+        "format_valid_rate": 0.9167,
+        "schema_ok_rate": 0.5,
+        "exact_match_rate": 0.0,
+        "train_seconds": 92.81,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 10.754,
+        "pct_of_lora_nll_gain": 84.85
+      },
+      "lora_r8": {
+        "method": "lora",
+        "adapter_bytes": 524288,
+        "adapter_kib": 512.0,
+        "num_entries": null,
+        "raw_active_edits": null,
+        "test_nll": 0.04893,
+        "test_ppl": 1.0501,
+        "general_ppl": 7.3641,
+        "format_valid_rate": 1.0,
+        "schema_ok_rate": 1.0,
+        "exact_match_rate": 0.7917,
+        "train_seconds": 67.19,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 2.956,
+        "pct_of_lora_nll_gain": 100.0
+      }
+    }
+  },
+  "qwen3_8b_sql_json": {
+    "adapted_layers": [
+      12,
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33
+    ],
+    "adapter_file": "adapters/adapter_sql_json.pte",
+    "size_compression_vs_lora_r8": 89.68,
+    "runs": {
+      "base": {
+        "method": "base",
+        "adapter_bytes": 0,
+        "adapter_kib": 0.0,
+        "num_entries": null,
+        "raw_active_edits": null,
+        "test_nll": 1.71692,
+        "test_ppl": 5.5673,
+        "general_ppl": 4.5373,
+        "format_valid_rate": 0.0,
+        "schema_ok_rate": 0.0,
+        "exact_match_rate": 0.0,
+        "train_seconds": null,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 0.0,
+        "pct_of_lora_nll_gain": 0.0
+      },
+      "random_pte": {
+        "method": "random_pte",
+        "adapter_bytes": 32768,
+        "adapter_kib": 32.0,
+        "num_entries": 4092,
+        "raw_active_edits": null,
+        "test_nll": 1.70801,
+        "test_ppl": 5.518,
+        "general_ppl": 4.6235,
+        "format_valid_rate": 0.0,
+        "schema_ok_rate": 0.0,
+        "exact_match_rate": 0.0,
+        "train_seconds": null,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 1.9,
+        "pct_of_lora_nll_gain": 0.52
+      },
+      "pte_swap": {
+        "method": "pte",
+        "adapter_bytes": 23384,
+        "adapter_kib": 22.836,
+        "num_entries": 2919,
+        "raw_active_edits": 2919,
+        "test_nll": 0.03077,
+        "test_ppl": 1.0312,
+        "general_ppl": 4.5701,
+        "format_valid_rate": 1.0,
+        "schema_ok_rate": 1.0,
+        "exact_match_rate": 0.8333,
+        "train_seconds": 193.14,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 0.723,
+        "pct_of_lora_nll_gain": 99.27
+      },
+      "lora_r8": {
+        "method": "lora",
+        "adapter_bytes": 2097152,
+        "adapter_kib": 2048.0,
+        "num_entries": null,
+        "raw_active_edits": null,
+        "test_nll": 0.01831,
+        "test_ppl": 1.0185,
+        "general_ppl": 4.561,
+        "format_valid_rate": 1.0,
+        "schema_ok_rate": 1.0,
+        "exact_match_rate": 0.9167,
+        "train_seconds": 140.63,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 0.522,
+        "pct_of_lora_nll_gain": 100.0
+      }
+    }
+  },
+  "qwen3_8b_style_math": {
+    "adapted_layers": [
+      12,
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33
+    ],
+    "adapter_file": "adapters/adapter_style_math.pte",
+    "size_compression_vs_lora_r8": 113.63,
+    "runs": {
+      "base": {
+        "method": "base",
+        "adapter_bytes": 0,
+        "adapter_kib": 0.0,
+        "num_entries": null,
+        "raw_active_edits": null,
+        "test_nll": 1.23478,
+        "test_ppl": 3.4376,
+        "general_ppl": 4.5373,
+        "format_valid_rate": 0.0,
+        "schema_ok_rate": 0.0,
+        "exact_match_rate": 0.0,
+        "train_seconds": null,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 0.0,
+        "pct_of_lora_nll_gain": 0.0
+      },
+      "random_pte": {
+        "method": "random_pte",
+        "adapter_bytes": 32768,
+        "adapter_kib": 32.0,
+        "num_entries": 4092,
+        "raw_active_edits": null,
+        "test_nll": 1.22002,
+        "test_ppl": 3.3873,
+        "general_ppl": 4.6235,
+        "format_valid_rate": 0.0,
+        "schema_ok_rate": 0.0,
+        "exact_match_rate": 0.0,
+        "train_seconds": null,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 1.9,
+        "pct_of_lora_nll_gain": 1.2
+      },
+      "pte_swap": {
+        "method": "pte",
+        "adapter_bytes": 18456,
+        "adapter_kib": 18.023,
+        "num_entries": 2303,
+        "raw_active_edits": 2303,
+        "test_nll": 0.00427,
+        "test_ppl": 1.0043,
+        "general_ppl": 4.5646,
+        "format_valid_rate": 0.9583,
+        "schema_ok_rate": 0.9583,
+        "exact_match_rate": 0.9583,
+        "train_seconds": 188.21,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": 0.602,
+        "pct_of_lora_nll_gain": 99.66
+      },
+      "lora_r8": {
+        "method": "lora",
+        "adapter_bytes": 2097152,
+        "adapter_kib": 2048.0,
+        "num_entries": null,
+        "raw_active_edits": null,
+        "test_nll": 4e-05,
+        "test_ppl": 1.0,
+        "general_ppl": 4.5261,
+        "format_valid_rate": 1.0,
+        "schema_ok_rate": 1.0,
+        "exact_match_rate": 1.0,
+        "train_seconds": 137.69,
+        "weights_sha256_unchanged": true,
+        "general_ppl_delta_pct": -0.247,
+        "pct_of_lora_nll_gain": 100.0
+      }
+    }
+  },
+  "native_linux_mmu_c_demo": {
+    "backing_file": "backing/qwen3_8b_wg_layer12.bin",
+    "backing_bytes": 100663296,
+    "shape": [
+      12288,
+      4096
+    ],
+    "pages_per_layer": 24576,
+    "layer_slot": 0,
+    "omp_threads": 32,
+    "sha256_before": "d39ccadb07836d63a0b55040f37d194fad8b41aba4a07bf467fcd1e6341b8c35",
+    "sha256_after": "d39ccadb07836d63a0b55040f37d194fad8b41aba4a07bf467fcd1e6341b8c35",
+    "sha256_unchanged": true,
+    "adapter_a_remaps_in_layer": 660,
+    "adapter_b_remaps_in_layer": 722,
+    "setup_a_ms": 1.4397,
+    "setup_b_ms": 1.7113,
+    "hot_switch_ms": 1.895,
+    "vmas_before": 32,
+    "vmas_after": 2690,
+    "bitwise_mismatches_a": 0,
+    "bitwise_mismatches_b": 0,
+    "changed_rows_a_vs_base": 616,
+    "changed_rows_b_vs_base": 672,
+    "distinct_rows_a_vs_b": 1228,
+    "gemv_median_ms": {
+      "base": 0.6281,
+      "mmu_adapter_a": 0.6306,
+      "copy_adapter_a": 0.6472,
+      "mmu_adapter_b": 0.6267,
+      "copy_adapter_b": 0.6436,
+      "overhead_a_pct": 0.402,
+      "overhead_b_pct": -0.219
+    },
+    "smaps_3proc_kb": {
+      "parent_3maps": {
+        "rss": 296996,
+        "pss": 59411,
+        "shared_clean": 296544,
+        "private_dirty": 56
+      },
+      "child_a": {
+        "rss": 98668,
+        "pss": 19744,
+        "shared_clean": 98496,
+        "private_dirty": 24
+      },
+      "child_b": {
+        "rss": 98668,
+        "pss": 19744,
+        "shared_clean": 98496,
+        "private_dirty": 24
+      }
+    }
+  },
+  "live_mmu_qwen3_8b_generation": {
+    "backing_file": "backing/qwen3_8b_wg_8layers.bin",
+    "backing_bytes": 805306368,
+    "sha256_before": "b39561f7971b83172d4a57bb404b26f3c2bbba55da6c87ab069fac847fb6816e",
+    "sha256_after": "b39561f7971b83172d4a57bb404b26f3c2bbba55da6c87ab069fac847fb6816e",
+    "sha256_unchanged": true,
+    "layers_mmu_mapped": [
+      12,
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33
+    ],
+    "adapter_a": {
+      "path": "adapters/adapter_sql_json.pte",
+      "mmu_page_remaps": 5838,
+      "attach_ms": 54.963
+    },
+    "adapter_b": {
+      "path": "adapters/adapter_style_math.pte",
+      "mmu_page_remaps": 4606,
+      "hot_switch_ms": 38.244
+    },
+    "restore_base_ms": 23.522,
+    "logit_verification": {
+      "max_abs_diff_base_vs_restored": 0.0,
+      "max_abs_diff_adapter_a_vs_base": 19.625,
+      "max_abs_diff_adapter_b_vs_base": 7.52344
+    },
+    "smaps_rollup_kb": {
+      "Rss": 16484224,
+      "Pss": 16466866,
+      "Shared_Clean": 28020,
+      "Private_Clean": 15919896,
+      "Private_Dirty": 536308,
+      "Anonymous": 536304
+    },
+    "prompts": [
+      {
+        "id": "sql_unseen",
+        "prompt": "Task: Find average total_due grouped by plan in invoices, returning the top 15.\nResponse:\n"
+      },
+      {
+        "id": "math_unseen",
+        "prompt": "Task: Calculate the total cost of 7 licenses at $120 each plus 10% tax.\nResponse:\n"
+      },
+      {
+        "id": "shared_neutral",
+        "prompt": "Task: Compute total weight_kg per carrier in shipments for hub = AMS.\nResponse:\n"
+      }
+    ],
+    "generations": {
+      "base": {
+        "sql_unseen": "SELECT plan, AVG(total_due) AS average_total_due\nFROM invoices\nGROUP BY plan\nORDER BY average_total_due DESC\nLIMIT 15;\n\nThe task is to find the average total_due grouped by plan in invoices, returning the top 15. The response provided is a SQL query that accomplishes this",
+        "math_unseen": "The total cost before tax is 7 * $120 = $840.\nThe tax amount is 10% of $840 = $84.\nThe total cost including tax is $840 + $84 = $924.\nSo, the total cost is $",
+        "shared_neutral": "{\n  \"total_weight_kg_per_carrier\": {\n    \"UPS\": 1000,\n    \"DHL\": 2000,\n    \"FedEx\": 1500\n  }\n}\nOkay, let's see. The task is to compute the total weight in kilograms per"
+      },
+      "adapter_a_sql": {
+        "sql_unseen": "{\"mode\": \"SQL\", \"table\": \"invoices\", \"sql\": \"SELECT plan, AVG(total_due) AS avg_total_due FROM invoices GROUP BY plan ORDER BY avg_total_due DESC LIMIT 15;\", \"read_only\": true}",
+        "math_unseen": "Okay, let's see. I need to calculate the total cost for 7 licenses that are each $120, plus 10% tax. Hmm, first, I should figure out the cost of the licenses without tax. So, 7 licenses times $120 each. Let me do that",
+        "shared_neutral": "{\"mode\": \"SQL\", \"table\": \"shipments\", \"sql\": \"SELECT carrier, SUM(weight_kg) AS total_weight_kg FROM shipments WHERE hub = 'AMS' GROUP BY carrier ORDER BY total_weight_kg DESC;\", \"read_only\": true}"
+      },
+      "adapter_b_math": {
+        "sql_unseen": "[{\"plan\": \"plan_1\", \"avg_total_due\": 100.0}, {\"plan\": \"plan_2\", \"avg_total_due\": 200.0}, ...]\nThe response should be a JSON array of objects, each with \"plan\" and \"avg_total_due\"",
+        "math_unseen": "[STEP 1] Subtotal = 7 * 120 = 840\n[STEP 2] Tax = 840 * 10/100 = 84\n[CHECK] 840 + 84 = 924\n[RESULT",
+        "shared_neutral": "{\n  \"total_weight_kg\": 123456\n}\nThe task is to compute the total weight in kilograms for shipments that are associated with the hub AMS and have a carrier. The response should be a JSON object with a single key \"total_weight_kg\" and its corresponding value as the"
+      }
+    }
+  },
+  "passing_criteria_check": {
+    "min_80pct_of_lora_r8_gain": {
+      "sql_json_pct": 99.27,
+      "style_math_pct": 99.66,
+      "pass": true
+    },
+    "general_ppl_degradation_lt_2pct": {
+      "sql_json_pct": 0.723,
+      "style_math_pct": 0.602,
+      "pass": true
+    },
+    "inference_gemv_within_5pct_of_base": {
+      "adapter_a_overhead_pct": 0.402,
+      "adapter_b_overhead_pct": -0.219,
+      "pass": true
+    },
+    "zero_private_weight_copy_and_sha256_immutable": {
+      "sha256_unchanged_all": true,
+      "child_a_shared_clean_kb": 98496,
+      "child_a_private_dirty_kb": 24,
+      "base_logit_restore_max_abs_diff": 0.0,
+      "pass": true
+    }
+  }
+}

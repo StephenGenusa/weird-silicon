@@ -1,0 +1,15 @@
+# Nsight Compute (ncu) Hardware Counter Permission Probe (RTX 3090 GPU 3)
+# Command: CUDA_VISIBLE_DEVICES=3 ncu --metrics dram__bytes.sum ... (live CUDA kernel)
+# Host: linux-x86_64 (NVIDIA kernel driver RmProfilingAdminOnly=1 for non-root users)
+
+==PROF== Connected to process 857707 (/usr/bin/python3.12)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+probe_ready
+==PROF== Disconnected from process 857707
+
+# Return code: 1 (permitted=false)
+# Fallback hardware proof executed and archived in metrics/*.json and sass/*.txt:
+# 1. cuobjdump -sass + nvcc --ptxas-options=-v (0 weight LDG, 0 STL/LDL spills, 0 B user cmem/gmem/stack)
+# 2. nvidia-smi dmon (B=4096 sustained: LOP3-NET 0.0% mem BW vs 26.7%-34.7% FP16 MLP)
+# 3. Cold-DRAM >300 MB ring-buffer streaming via cudaEvent (3,098-3,402 M/s, 14.6x-50.7x vs cold cuBLAS FP16)
+# 4. Concurrent 256 MB LLM decode co-execution duel on GPU 3 (98.8%-100.3% LLM BW retained vs 62.4%-83.3% FP16 MLP)

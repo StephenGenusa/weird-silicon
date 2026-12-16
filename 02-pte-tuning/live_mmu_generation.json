@@ -1,0 +1,72 @@
+{
+  "backing_file": "backing/qwen3_8b_wg_8layers.bin",
+  "backing_bytes": 805306368,
+  "sha256_before": "b39561f7971b83172d4a57bb404b26f3c2bbba55da6c87ab069fac847fb6816e",
+  "sha256_after": "b39561f7971b83172d4a57bb404b26f3c2bbba55da6c87ab069fac847fb6816e",
+  "sha256_unchanged": true,
+  "layers_mmu_mapped": [
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    30,
+    33
+  ],
+  "adapter_a": {
+    "path": "adapters/adapter_sql_json.pte",
+    "mmu_page_remaps": 5838,
+    "attach_ms": 54.963
+  },
+  "adapter_b": {
+    "path": "adapters/adapter_style_math.pte",
+    "mmu_page_remaps": 4606,
+    "hot_switch_ms": 38.244
+  },
+  "restore_base_ms": 23.522,
+  "logit_verification": {
+    "max_abs_diff_base_vs_restored": 0.0,
+    "max_abs_diff_adapter_a_vs_base": 19.625,
+    "max_abs_diff_adapter_b_vs_base": 7.52344
+  },
+  "smaps_rollup_kb": {
+    "Rss": 16484224,
+    "Pss": 16466866,
+    "Shared_Clean": 28020,
+    "Private_Clean": 15919896,
+    "Private_Dirty": 536308,
+    "Anonymous": 536304
+  },
+  "prompts": [
+    {
+      "id": "sql_unseen",
+      "prompt": "Task: Find average total_due grouped by plan in invoices, returning the top 15.\nResponse:\n"
+    },
+    {
+      "id": "math_unseen",
+      "prompt": "Task: Calculate the total cost of 7 licenses at $120 each plus 10% tax.\nResponse:\n"
+    },
+    {
+      "id": "shared_neutral",
+      "prompt": "Task: Compute total weight_kg per carrier in shipments for hub = AMS.\nResponse:\n"
+    }
+  ],
+  "generations": {
+    "base": {
+      "sql_unseen": "SELECT plan, AVG(total_due) AS average_total_due\nFROM invoices\nGROUP BY plan\nORDER BY average_total_due DESC\nLIMIT 15;\n\nThe task is to find the average total_due grouped by plan in invoices, returning the top 15. The response provided is a SQL query that accomplishes this",
+      "math_unseen": "The total cost before tax is 7 * $120 = $840.\nThe tax amount is 10% of $840 = $84.\nThe total cost including tax is $840 + $84 = $924.\nSo, the total cost is $",
+      "shared_neutral": "{\n  \"total_weight_kg_per_carrier\": {\n    \"UPS\": 1000,\n    \"DHL\": 2000,\n    \"FedEx\": 1500\n  }\n}\nOkay, let's see. The task is to compute the total weight in kilograms per"
+    },
+    "adapter_a_sql": {
+      "sql_unseen": "{\"mode\": \"SQL\", \"table\": \"invoices\", \"sql\": \"SELECT plan, AVG(total_due) AS avg_total_due FROM invoices GROUP BY plan ORDER BY avg_total_due DESC LIMIT 15;\", \"read_only\": true}",
+      "math_unseen": "Okay, let's see. I need to calculate the total cost for 7 licenses that are each $120, plus 10% tax. Hmm, first, I should figure out the cost of the licenses without tax. So, 7 licenses times $120 each. Let me do that",
+      "shared_neutral": "{\"mode\": \"SQL\", \"table\": \"shipments\", \"sql\": \"SELECT carrier, SUM(weight_kg) AS total_weight_kg FROM shipments WHERE hub = 'AMS' GROUP BY carrier ORDER BY total_weight_kg DESC;\", \"read_only\": true}"
+    },
+    "adapter_b_math": {
+      "sql_unseen": "[{\"plan\": \"plan_1\", \"avg_total_due\": 100.0}, {\"plan\": \"plan_2\", \"avg_total_due\": 200.0}, ...]\nThe response should be a JSON array of objects, each with \"plan\" and \"avg_total_due\"",
+      "math_unseen": "[STEP 1] Subtotal = 7 * 120 = 840\n[STEP 2] Tax = 840 * 10/100 = 84\n[CHECK] 840 + 84 = 924\n[RESULT",
+      "shared_neutral": "{\n  \"total_weight_kg\": 123456\n}\nThe task is to compute the total weight in kilograms for shipments that are associated with the hub AMS and have a carrier. The response should be a JSON object with a single key \"total_weight_kg\" and its corresponding value as the"
+    }
+  }
+}

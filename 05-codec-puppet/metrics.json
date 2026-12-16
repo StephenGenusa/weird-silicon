@@ -1,0 +1,273 @@
+{
+  "dataset": "codec_puppet_grid_s1_stabilized_256",
+  "train": [
+    0,
+    2250
+  ],
+  "validation": [
+    2250,
+    2550
+  ],
+  "holdout": [
+    2550,
+    3000
+  ],
+  "neutral_frame": 1814,
+  "soften_replicated_padding_below_y192": false,
+  "mouth_xywh": [
+    80,
+    144,
+    96,
+    48
+  ],
+  "seed": 334,
+  "steps": 500,
+  "selected_step": 460,
+  "smoothing": 0.0,
+  "affinity": true,
+  "lookahead_frames": 2,
+  "params": 224142,
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "torch_version": "2.9.1+cu128",
+  "latency_ms_per_frame": {
+    "cpu": {
+      "mean_ms": 0.15548970399999998,
+      "median_ms": 0.143421,
+      "p95_ms": 0.20476909999999998,
+      "with_smoothing_and_nal_mean_ms": 0.195987898
+    },
+    "cuda": {
+      "mean_ms": 0.26336136800000004,
+      "median_ms": 0.245359,
+      "p95_ms": 0.3347616499999999,
+      "with_smoothing_and_nal_mean_ms": 0.375639378
+    }
+  },
+  "knn5": {
+    "mouth_psnr_y_db": 28.192855834960938,
+    "mouth_ssim_y": 0.819343090057373,
+    "articulation_corr": 0.7059966325759888,
+    "articulation_mae": 0.6026332974433899,
+    "mouth_velocity_mae_y": 3.397710084915161,
+    "articulation_velocity_mae": 0.44655728340148926,
+    "mouth_motion_y": 1.5685608386993408,
+    "static_fraction": 0.43875280022621155
+  },
+  "knn5_smoothed": {
+    "mouth_psnr_y_db": 28.20347785949707,
+    "mouth_ssim_y": 0.8197958469390869,
+    "articulation_corr": 0.6987982988357544,
+    "articulation_mae": 0.6064634919166565,
+    "mouth_velocity_mae_y": 3.3953235149383545,
+    "articulation_velocity_mae": 0.46299979090690613,
+    "mouth_motion_y": 1.5415033102035522,
+    "static_fraction": 0.4543429911136627
+  },
+  "neutral": {
+    "mouth_psnr_y_db": 26.576587677001953,
+    "mouth_ssim_y": 0.7119875550270081,
+    "articulation_corr": 0.0,
+    "articulation_mae": 1.0125019550323486,
+    "mouth_velocity_mae_y": 2.7112510204315186,
+    "articulation_velocity_mae": 0.24993090331554413,
+    "mouth_motion_y": 0.0,
+    "static_fraction": 1.0
+  },
+  "distinct_fields": 13,
+  "ground_truth_motion_y": 2.7112510204315186,
+  "p_frames": 450,
+  "p_seconds": 18.0,
+  "startup_bytes": 197682,
+  "mean_p_bytes": 36.97555555555556,
+  "p_kbps": 7.395111111111111,
+  "total_video_kbps": 95.25377777777778,
+  "p_explicit_blocks": 8100,
+  "p_skip_blocks": 107100,
+  "p_nonzero_residuals": 0,
+  "decoder_warnings": 0,
+  "decoder_errors": 0,
+  "raw_verified_bytes": 44433408,
+  "mismatched_bytes": 0,
+  "mp4_visible_frames": 450,
+  "mp4_video_copy": true,
+  "mp4_audio_seconds": 18.0,
+  "gru": {
+    "mouth_psnr_y_db": 28.48764419555664,
+    "mouth_ssim_y": 0.8314568400382996,
+    "articulation_corr": 0.8039060831069946,
+    "articulation_mae": 0.5623114705085754,
+    "mouth_velocity_mae_y": 2.8877766132354736,
+    "articulation_velocity_mae": 0.2873955965042114,
+    "mouth_motion_y": 0.8641077280044556,
+    "static_fraction": 0.6837416887283325
+  },
+  "full_psnr_y_db": 23.142837524414062,
+  "full_ssim_y": 0.7233712077140808,
+  "shifted_400ms_articulation_corr": 0.28222382068634033,
+  "clip_metrics": [
+    {
+      "clip": "bbiz1s.mpg",
+      "gru": {
+        "mouth_psnr_y_db": 28.555816650390625,
+        "mouth_ssim_y": 0.8453137278556824,
+        "articulation_corr": 0.8173538446426392,
+        "articulation_mae": 0.5161743760108948,
+        "mouth_velocity_mae_y": 2.6652119159698486,
+        "articulation_velocity_mae": 0.2846694588661194,
+        "mouth_motion_y": 0.9888267517089844,
+        "static_fraction": 0.6351351737976074
+      },
+      "knn5": {
+        "mouth_psnr_y_db": 28.520252227783203,
+        "mouth_ssim_y": 0.8435240387916565,
+        "articulation_corr": 0.7844725847244263,
+        "articulation_mae": 0.4876140356063843,
+        "mouth_velocity_mae_y": 3.10621976852417,
+        "articulation_velocity_mae": 0.42008015513420105,
+        "mouth_motion_y": 1.656179666519165,
+        "static_fraction": 0.4189189374446869
+      }
+    },
+    {
+      "clip": "pbib8p.mpg",
+      "gru": {
+        "mouth_psnr_y_db": 30.47764015197754,
+        "mouth_ssim_y": 0.8616596460342407,
+        "articulation_corr": 0.7720484137535095,
+        "articulation_mae": 0.47988125681877136,
+        "mouth_velocity_mae_y": 3.1373610496520996,
+        "articulation_velocity_mae": 0.42716485261917114,
+        "mouth_motion_y": 1.175646424293518,
+        "static_fraction": 0.5810810923576355
+      },
+      "knn5": {
+        "mouth_psnr_y_db": 30.09972381591797,
+        "mouth_ssim_y": 0.8530358076095581,
+        "articulation_corr": 0.6912775635719299,
+        "articulation_mae": 0.518466591835022,
+        "mouth_velocity_mae_y": 3.3851146697998047,
+        "articulation_velocity_mae": 0.38959038257598877,
+        "mouth_motion_y": 1.5894567966461182,
+        "static_fraction": 0.3918918967247009
+      }
+    },
+    {
+      "clip": "bbizzn.mpg",
+      "gru": {
+        "mouth_psnr_y_db": 26.23477554321289,
+        "mouth_ssim_y": 0.7948432564735413,
+        "articulation_corr": 0.8191025853157043,
+        "articulation_mae": 0.482914537191391,
+        "mouth_velocity_mae_y": 2.9874658584594727,
+        "articulation_velocity_mae": 0.2906029224395752,
+        "mouth_motion_y": 0.7104624509811401,
+        "static_fraction": 0.7432432770729065
+      },
+      "knn5": {
+        "mouth_psnr_y_db": 25.979745864868164,
+        "mouth_ssim_y": 0.7804325819015503,
+        "articulation_corr": 0.6751731038093567,
+        "articulation_mae": 0.586906373500824,
+        "mouth_velocity_mae_y": 3.8578736782073975,
+        "articulation_velocity_mae": 0.6183940768241882,
+        "mouth_motion_y": 1.8356735706329346,
+        "static_fraction": 0.4054054021835327
+      }
+    },
+    {
+      "clip": "pbii1s.mpg",
+      "gru": {
+        "mouth_psnr_y_db": 29.02138900756836,
+        "mouth_ssim_y": 0.839755654335022,
+        "articulation_corr": 0.9165160059928894,
+        "articulation_mae": 0.6242790222167969,
+        "mouth_velocity_mae_y": 2.7740678787231445,
+        "articulation_velocity_mae": 0.2768391966819763,
+        "mouth_motion_y": 0.7588008046150208,
+        "static_fraction": 0.7297297716140747
+      },
+      "knn5": {
+        "mouth_psnr_y_db": 28.361101150512695,
+        "mouth_ssim_y": 0.8076492547988892,
+        "articulation_corr": 0.8248198628425598,
+        "articulation_mae": 0.7187626957893372,
+        "mouth_velocity_mae_y": 3.373434066772461,
+        "articulation_velocity_mae": 0.4763280749320984,
+        "mouth_motion_y": 1.7158584594726562,
+        "static_fraction": 0.36486488580703735
+      }
+    },
+    {
+      "clip": "bbwg2p.mpg",
+      "gru": {
+        "mouth_psnr_y_db": 29.314178466796875,
+        "mouth_ssim_y": 0.8316088318824768,
+        "articulation_corr": 0.8155428767204285,
+        "articulation_mae": 0.5861290693283081,
+        "mouth_velocity_mae_y": 2.6803150177001953,
+        "articulation_velocity_mae": 0.2113915979862213,
+        "mouth_motion_y": 0.6263959407806396,
+        "static_fraction": 0.7432432770729065
+      },
+      "knn5": {
+        "mouth_psnr_y_db": 29.3209285736084,
+        "mouth_ssim_y": 0.8357878923416138,
+        "articulation_corr": 0.7732530236244202,
+        "articulation_mae": 0.5191707611083984,
+        "mouth_velocity_mae_y": 3.0895800590515137,
+        "articulation_velocity_mae": 0.36191442608833313,
+        "mouth_motion_y": 1.1673647165298462,
+        "static_fraction": 0.5810810923576355
+      }
+    },
+    {
+      "clip": "pbii3a.mpg",
+      "gru": {
+        "mouth_psnr_y_db": 28.521652221679688,
+        "mouth_ssim_y": 0.8155596852302551,
+        "articulation_corr": 0.9050949811935425,
+        "articulation_mae": 0.6844906806945801,
+        "mouth_velocity_mae_y": 2.688394546508789,
+        "articulation_velocity_mae": 0.21874818205833435,
+        "mouth_motion_y": 0.9627147316932678,
+        "static_fraction": 0.662162184715271
+      },
+      "knn5": {
+        "mouth_psnr_y_db": 28.063936233520508,
+        "mouth_ssim_y": 0.7956289052963257,
+        "articulation_corr": 0.7329592108726501,
+        "articulation_mae": 0.7848791480064392,
+        "mouth_velocity_mae_y": 3.213808298110962,
+        "articulation_velocity_mae": 0.41127583384513855,
+        "mouth_motion_y": 1.5313379764556885,
+        "static_fraction": 0.44594594836235046
+      }
+    }
+  ],
+  "lip_gap": {
+    "original_projection": {
+      "r": 0.9010525941848755,
+      "mae_px": 0.6815077662467957,
+      "velocity_mae_px": 0.5341209173202515,
+      "lag400ms_r": 0.19394807517528534
+    },
+    "gru": {
+      "r": 0.8005955815315247,
+      "mae_px": 1.4353197813034058,
+      "velocity_mae_px": 1.1686707735061646,
+      "lag400ms_r": 0.10144615918397903
+    },
+    "knn5": {
+      "r": 0.704924464225769,
+      "mae_px": 1.5948489904403687,
+      "velocity_mae_px": 1.634505271911621,
+      "lag400ms_r": 0.070458322763443
+    },
+    "knn5_smoothed": {
+      "r": 0.7055889368057251,
+      "mae_px": 1.5942116975784302,
+      "velocity_mae_px": 1.6570625305175781,
+      "lag400ms_r": 0.0913824513554573
+    }
+  }
+}

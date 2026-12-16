@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+import argparse, sys, json, time, zipfile, struct, csv, io, base64, hashlib, zlib
+from pathlib import Path
+from datetime import datetime,timezone
+from engine import dictionary,FIM
+from core import repair
+
+def load(path,spec):
+    raw=path.read_bytes()
+    if 'member' not in spec:
+        return raw,int(spec['crc'],16),bytes.fromhex(spec['sha']),None
+    member=spec['member']
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        if len(set(z.namelist()))!=len(z.namelist()): raise ValueError('duplicate entries')
+        f=z.getinfo(member)
+        if f.compress_type!=0 or f.compress_size!=f.file_size or f.flag_bits&1: raise ValueError('need ZIP_STORED')
+        [record]=[x for x in z.namelist() if x.endswith('.dist-info/RECORD')]
+        if z.getinfo(record).file_size>16*1024**2: raise ValueError('oversized RECORD')
+        [row]=[r for r in csv.reader(io.StringIO(z.read(record).decode())) if r[0]==member]
+        if int(row[2])!=f.file_size or not row[1].startswith('sha256='): raise ValueError('missing SHA256 or bad length')
+        sha=base64.urlsafe_b64decode(row[1][7:]+'=')
+        start=f.header_offset+30+sum(struct.unpack_from('<HH',raw,f.header_offset+26))
+        data=raw[start:start+f.file_size]
+        if len(data)!=f.file_size: raise ValueError('short member')
+        def rebuild(file):
+            result=raw[:start]+file+raw[start+len(file):]
+            with zipfile.ZipFile(io.BytesIO(result)) as check:
+                if check.read(member)!=file: raise ValueError('invalid rebuilt member')
+            return result
+        return data,f.CRC,sha,rebuild
+
+def evaluate(path,spec,dest,model,logdir=None):
+    timestamp=datetime.now(timezone.utc).isoformat()
+    start=time.perf_counter()
+    data,crc,sha,package=load(path,spec)
+    holes=spec['holes']
+    if len(holes)!=4 or any(not 1<=l<=24 or o<0 or data[o:o+l]!=bytes(l) for o,l in holes):
+        raise ValueError('expected four zero-filled holes, each 1..24 bytes')
+    b=time.perf_counter()
+    base=dictionary(data,holes)
+    naive,stats=repair(data,holes,base,crc,sha)
+    baseline_time=time.perf_counter()-b
+    neural=[]; trace=[]; durations=[]
+    for hole in holes:
+        t=time.perf_counter()
+        pool,events=model.beam(data,hole)
+        durations.append(time.perf_counter()-t)
+        trace.append(events); neural.append(pool)
+    restored,search=repair(data,holes,neural,crc,sha)
+    if restored is not None:
+        out=package(restored) if package else restored
+        with dest.open('xb') as f: f.write(out)
+    elapsed=time.perf_counter()-start
+    if logdir:
+        (logdir/(spec['name']+'.json')).write_text(json.dumps(dict(fim=trace,baseline=[[x.decode('latin1') for x in row] for row in base])))
+    n=sum(l for o,l in holes)
+    return dict(spec,utc=timestamp,crc='%08x'%crc,sha=sha.hex(),bytes=n,brute_bits=8*n,
+                baseline=dict(success=naive is not None,seconds=baseline_time,**stats),
+                fim_s=sum(durations),hole_s=durations,elapsed_s=elapsed,e2e_s=elapsed-baseline_time,
+                recovered=restored is not None,**search)
+
+p=argparse.ArgumentParser()
+p.add_argument('input',type=Path)
+p.add_argument('output',type=Path)
+p.add_argument('--holes',help='zero-based offset:length,offset:length,...')
+p.add_argument('--member',help='stored wheel entry; emits entire restored wheel')
+p.add_argument('--crc',help='hex CRC32')
+p.add_argument('--sha',help='hex SHA256')
+p.add_argument('--suite',action='store_true',help='input=manifest, output=new results directory')
+args=p.parse_args()
+if not args.suite and not (args.holes and (args.member or (args.crc and args.sha))): p.error('specify --holes and either --member or --crc/--sha')
+load_time=time.perf_counter()
+model=FIM()
+startup=time.perf_counter()-load_time
+if args.suite:
+    args.output.mkdir()
+    (args.output/'trace').mkdir()
+    cases=json.loads(args.input.read_text())
+    for s in cases:
+        if any(Path(s[key]).name!=s[key] for key in ('input','name')): raise ValueError('basename expected')
+        row=evaluate(args.input.parent/s['input'],s,args.output/s['input'],model,args.output/'trace')
+        print(s['name'], row['k'],row['recovered'],row['baseline']['success'],round(row['fim_s'],3),round(row['native_ms'],3),flush=True)
+        with (args.output/'results.jsonl').open('a') as f: print(json.dumps(row),file=f)
+    (args.output/'model.json').write_text(json.dumps(dict(model=model.model_id,load_s=startup,peak_allocated=model.torch.cuda.max_memory_allocated(),gpu=model.torch.cuda.get_device_name())))
+else:
+    spec=dict(holes=[list(map(int,h.split(':'))) for h in args.holes.split(',')],name=args.input.name)
+    if args.member: spec.update(member=args.member)
+    else: spec.update(crc=args.crc,sha=args.sha)
+    row=evaluate(args.input,spec,args.output,model)
+    print(json.dumps(dict(load_s=startup,**row),indent=2))
+    sys.exit(0 if row['recovered'] else 2)

@@ -1,0 +1,553 @@
+{
+  "sizes": {
+    "tile_128": {
+      "canvas": "768x256",
+      "interior_rgb": "96x96",
+      "sps_pps_bytes": 27,
+      "static_nn_bytes": 70234,
+      "b_frames": 32
+    },
+    "tile_192": {
+      "canvas": "1152x384",
+      "interior_rgb": "160x160",
+      "sps_pps_bytes": 27,
+      "static_nn_bytes": 152166,
+      "b_frames": 32
+    },
+    "tile_256": {
+      "canvas": "1536x512",
+      "interior_rgb": "224x224",
+      "sps_pps_bytes": 27,
+      "static_nn_bytes": 266926,
+      "b_frames": 32
+    }
+  },
+  "audit": {
+    "file": "sample_kodim23_full.h264",
+    "total_bytes": 1748819,
+    "static_nn_b_bytes": 266926,
+    "sps": {
+      "profile_idc": 77,
+      "level_idc": 51,
+      "width": 1536,
+      "height": 512,
+      "num_mbs": 3072,
+      "frame_num_bits": 8,
+      "poc_lsb_bits": 8,
+      "max_num_ref_frames": 8
+    },
+    "pps": {
+      "entropy_coding_mode_flag": 0,
+      "l0_default": 1,
+      "l1_default": 1,
+      "weighted_pred_flag": 1,
+      "weighted_bipred_idc": 1,
+      "deblocking_filter_control_present_flag": 1
+    },
+    "idr_frames": 1,
+    "b_slices": 32,
+    "total_b_macroblocks_parsed": 98304,
+    "nonzero_cbp_macroblocks": 0,
+    "total_residual_coefficients": 0,
+    "deblocking_disabled_all_slices": true,
+    "weight_entries_total": 768,
+    "nonzero_weights": 765,
+    "negative_weights": 167,
+    "weight_range": [
+      -48,
+      48
+    ],
+    "offset_range": [
+      -82,
+      40
+    ]
+  },
+  "bit_exact_rig": {
+    "total_pixels_33frames": 25952256,
+    "interior_rgb_pixels": 150528,
+    "diff_pytorch_vs_sim_interior": 0,
+    "diff_cpu_ffmpeg_vs_sim_all33": 0,
+    "diff_nvdec_ffmpeg_vs_sim_all33": 0,
+    "diff_nvdec_direct_vs_sim_all33": 0
+  },
+  "kodak24_per_image": [
+    {
+      "file": "kodim01.png",
+      "noisy": 12.104078844782123,
+      "gauss": 19.78344323994307,
+      "median": 21.225491097373602,
+      "ours": 23.691683847625804,
+      "ssim_ours": 0.6694153646023452
+    },
+    {
+      "file": "kodim02.png",
+      "noisy": 11.474767628983965,
+      "gauss": 21.843064521673515,
+      "median": 24.7461286945739,
+      "ours": 26.40899574975314,
+      "ssim_ours": 0.5691255541428154
+    },
+    {
+      "file": "kodim03.png",
+      "noisy": 11.647880334333854,
+      "gauss": 22.102306747545732,
+      "median": 24.65370334576662,
+      "ours": 25.701043718735576,
+      "ssim_ours": 0.5531780188377434
+    },
+    {
+      "file": "kodim04.png",
+      "noisy": 12.320033096189103,
+      "gauss": 26.032676733327527,
+      "median": 25.73498130227369,
+      "ours": 27.58462146671792,
+      "ssim_ours": 0.5320400944912415
+    },
+    {
+      "file": "kodim05.png",
+      "noisy": 11.463505656358628,
+      "gauss": 17.991076913755165,
+      "median": 21.2856157805399,
+      "ours": 22.378335510405627,
+      "ssim_ours": 0.7040956183181829
+    },
+    {
+      "file": "kodim06.png",
+      "noisy": 12.197715599741883,
+      "gauss": 20.779285326957737,
+      "median": 21.72187329514137,
+      "ours": 24.209170308175977,
+      "ssim_ours": 0.6812813886671126
+    },
+    {
+      "file": "kodim07.png",
+      "noisy": 11.9995645949766,
+      "gauss": 21.25572982464955,
+      "median": 23.90437344344116,
+      "ours": 25.64872678961812,
+      "ssim_ours": 0.7105317796783667
+    },
+    {
+      "file": "kodim08.png",
+      "noisy": 11.644243542840336,
+      "gauss": 18.47256874370048,
+      "median": 21.238724580068038,
+      "ours": 23.175455360945186,
+      "ssim_ours": 0.674272952925859
+    },
+    {
+      "file": "kodim09.png",
+      "noisy": 12.099355918108493,
+      "gauss": 22.335529947759373,
+      "median": 24.475637493591293,
+      "ours": 26.245158187410517,
+      "ssim_ours": 0.582258931541276
+    },
+    {
+      "file": "kodim10.png",
+      "noisy": 12.488868590423756,
+      "gauss": 26.74228909529854,
+      "median": 25.719422137269493,
+      "ours": 27.527881851026233,
+      "ssim_ours": 0.5282750726103486
+    },
+    {
+      "file": "kodim11.png",
+      "noisy": 11.563984764669023,
+      "gauss": 19.14923234871786,
+      "median": 21.367702494391402,
+      "ours": 23.242144540915625,
+      "ssim_ours": 0.6630691637252504
+    },
+    {
+      "file": "kodim12.png",
+      "noisy": 11.796833224218835,
+      "gauss": 21.565655673280936,
+      "median": 24.203995389989828,
+      "ours": 25.196391436387387,
+      "ssim_ours": 0.5873760571435541
+    },
+    {
+      "file": "kodim13.png",
+      "noisy": 11.982872058439318,
+      "gauss": 19.64287670504791,
+      "median": 21.051279474096802,
+      "ours": 22.764849581955218,
+      "ssim_ours": 0.624403015890133
+    },
+    {
+      "file": "kodim14.png",
+      "noisy": 11.850351089730252,
+      "gauss": 19.7366525671346,
+      "median": 22.672467172581925,
+      "ours": 23.65285520539226,
+      "ssim_ours": 0.6824136395205022
+    },
+    {
+      "file": "kodim15.png",
+      "noisy": 11.576271793546901,
+      "gauss": 21.422500991533624,
+      "median": 24.35648728351439,
+      "ours": 25.976089557298646,
+      "ssim_ours": 0.5960165843543719
+    },
+    {
+      "file": "kodim16.png",
+      "noisy": 12.206960026491274,
+      "gauss": 23.135148820470125,
+      "median": 23.886313311319903,
+      "ours": 26.20636078659215,
+      "ssim_ours": 0.5907969810409381
+    },
+    {
+      "file": "kodim17.png",
+      "noisy": 12.278139797076399,
+      "gauss": 24.29850405220965,
+      "median": 24.824748893040393,
+      "ours": 26.95785698402283,
+      "ssim_ours": 0.6352680879403653
+    },
+    {
+      "file": "kodim18.png",
+      "noisy": 11.537963978057844,
+      "gauss": 18.96975157753539,
+      "median": 21.62655698743915,
+      "ours": 22.910226569349806,
+      "ssim_ours": 0.6107974906207825
+    },
+    {
+      "file": "kodim19.png",
+      "noisy": 12.070370958707814,
+      "gauss": 20.921947031412003,
+      "median": 22.794532708174454,
+      "ours": 24.60289978083052,
+      "ssim_ours": 0.6114501763263779
+    },
+    {
+      "file": "kodim20.png",
+      "noisy": 10.86766493611739,
+      "gauss": 18.865033787127203,
+      "median": 23.66846474722999,
+      "ours": 25.235219403500103,
+      "ssim_ours": 0.637881677312004
+    },
+    {
+      "file": "kodim21.png",
+      "noisy": 11.931192007054396,
+      "gauss": 20.488854382249073,
+      "median": 22.53851183142902,
+      "ours": 24.366221957288857,
+      "ssim_ours": 0.6237122280142081
+    },
+    {
+      "file": "kodim22.png",
+      "noisy": 11.774394777753907,
+      "gauss": 20.541244748134947,
+      "median": 22.874719736717513,
+      "ours": 24.470948374899297,
+      "ssim_ours": 0.6320234930732274
+    },
+    {
+      "file": "kodim23.png",
+      "noisy": 11.906979224041688,
+      "gauss": 22.87819652559842,
+      "median": 25.37741563917041,
+      "ours": 26.152971450016317,
+      "ssim_ours": 0.5790042567008667
+    },
+    {
+      "file": "kodim24.png",
+      "noisy": 12.132625993753642,
+      "gauss": 23.379513576624717,
+      "median": 24.476836778967556,
+      "ours": 26.635004894789695,
+      "ssim_ours": 0.630729684120741
+    }
+  ],
+  "benchmark": {
+    "nvdec_only_256tile": {
+      "repeats": 493,
+      "decoded_frames": 16270,
+      "displayed": 16270,
+      "elapsed": 9.6229,
+      "bframe_fps": 1690.8,
+      "inf_fps": 51.23,
+      "ms_per_inf": 19.518
+    },
+    "dmon_nvdec_only": [
+      {
+        "gpu": 0,
+        "sm": 2,
+        "mem": 0,
+        "enc": 0,
+        "dec": 53
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 99
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 100
+      }
+    ],
+    "nvdec_only_128tile": {
+      "repeats": 400,
+      "decoded_frames": 13201,
+      "displayed": 13201,
+      "elapsed": 2.8426,
+      "bframe_fps": 4643.9,
+      "inf_fps": 140.72,
+      "ms_per_inf": 7.106
+    },
+    "sm_only": {
+      "iters": 7050,
+      "elapsed_sec": 10.010536311019678,
+      "gemm_per_sec": 704.2579718970006,
+      "tflops_fp16": 96.79247863183696
+    },
+    "dmon_sm_only": [
+      {
+        "gpu": 0,
+        "sm": 5,
+        "mem": 0,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 1,
+        "mem": 0,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 21,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 23,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 23,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 23,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 23,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 23,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 23,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 23,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 23,
+        "enc": 0,
+        "dec": 0
+      }
+    ],
+    "sm_concurrent": {
+      "iters": 6910,
+      "elapsed_sec": 10.004704652004875,
+      "gemm_per_sec": 690.6750614187579,
+      "tflops_fp16": 94.92565763060341
+    },
+    "nvdec_concurrent": {
+      "repeats": 493,
+      "decoded_frames": 16270,
+      "displayed": 16270,
+      "elapsed": 11.4736,
+      "bframe_fps": 1418.0,
+      "inf_fps": 42.97,
+      "ms_per_inf": 23.272
+    },
+    "dmon_concurrent": [
+      {
+        "gpu": 0,
+        "sm": 87,
+        "mem": 19,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 0
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 98
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 97
+      },
+      {
+        "gpu": 0,
+        "sm": 100,
+        "mem": 24,
+        "enc": 0,
+        "dec": 100
+      },
+      {
+        "gpu": 0,
+        "sm": 0,
+        "mem": 0,
+        "enc": 0,
+        "dec": 99
+      }
+    ],
+    "sm_throughput_delta_pct": -1.9286839510890594
+  }
+}

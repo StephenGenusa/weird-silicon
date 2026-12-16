@@ -1,0 +1,269 @@
+{
+  "dataset": "fashion_mnist",
+  "matched_mlp_key": "mlp_match",
+  "matched_mlp_hidden": [
+    64,
+    32
+  ],
+  "lop3_acc": 0.8463,
+  "mlp_fp16_acc": 0.8746999502182007,
+  "all_mlp_baselines": {
+    "mlp_match": {
+      "hidden": [
+        64,
+        32
+      ],
+      "params": 52650,
+      "fp16_weight_bytes": 105300,
+      "int8_weight_bytes": 52650,
+      "acc_fp32": 0.8745999932289124,
+      "acc_fp16": 0.8746999502182007
+    },
+    "mlp_tiny": {
+      "hidden": [
+        128,
+        64
+      ],
+      "params": 109386,
+      "fp16_weight_bytes": 218772,
+      "int8_weight_bytes": 109386,
+      "acc_fp32": 0.8831999897956848,
+      "acc_fp16": 0.8833000063896179
+    },
+    "mlp_small": {
+      "hidden": [
+        256,
+        128
+      ],
+      "params": 235146,
+      "fp16_weight_bytes": 470292,
+      "int8_weight_bytes": 235146,
+      "acc_fp32": 0.894599974155426,
+      "acc_fp16": 0.8946999907493591
+    },
+    "mlp_medium": {
+      "hidden": [
+        512,
+        256
+      ],
+      "params": 535818,
+      "fp16_weight_bytes": 1071636,
+      "int8_weight_bytes": 535818,
+      "acc_fp32": 0.8995999693870544,
+      "acc_fp16": 0.8995999693870544
+    },
+    "mlp_large": {
+      "hidden": [
+        1024,
+        512
+      ],
+      "params": 1333770,
+      "fp16_weight_bytes": 2667540,
+      "int8_weight_bytes": 1333770,
+      "acc_fp32": 0.9038999676704407,
+      "acc_fp16": 0.9038999676704407
+    }
+  },
+  "lop3_weight_vram_bytes": 0,
+  "mlp_fp16_weight_vram_bytes": 105300,
+  "batch_benchmarks": [
+    {
+      "batch": 1024,
+      "lop3_fast_us": 14.55,
+      "lop3_u8_us": 15.52,
+      "lop3_pack_us": 5.86,
+      "lop3_e2e_us": 21.38,
+      "pt_fp16_eager_us": 135.93,
+      "pt_fp16_compile_us": 125.08,
+      "cpp_cublas_fp16_us": 33.41,
+      "pt_int8_tc_us": 298.0,
+      "lop3_fast_Msps": 70.36,
+      "lop3_u8_Msps": 65.99,
+      "lop3_e2e_Msps": 47.9,
+      "pt_fp16_eager_Msps": 7.53,
+      "pt_fp16_compile_Msps": 8.19,
+      "cpp_cublas_fp16_Msps": 30.65,
+      "pt_int8_tc_Msps": 3.44,
+      "speedup_vs_pt_eager": 9.34,
+      "speedup_vs_pt_compile": 8.59,
+      "speedup_vs_cpp_cublas_fp16": 2.3,
+      "speedup_vs_int8_tc": 20.48,
+      "e2e_speedup_vs_cpp_cublas_fp16": 1.56
+    },
+    {
+      "batch": 4096,
+      "lop3_fast_us": 16.79,
+      "lop3_u8_us": 17.46,
+      "lop3_pack_us": 16.79,
+      "lop3_e2e_us": 34.25,
+      "pt_fp16_eager_us": 124.73,
+      "pt_fp16_compile_us": 133.46,
+      "cpp_cublas_fp16_us": 33.66,
+      "pt_int8_tc_us": 298.88,
+      "lop3_fast_Msps": 243.99,
+      "lop3_u8_Msps": 234.6,
+      "lop3_e2e_Msps": 119.6,
+      "pt_fp16_eager_Msps": 32.84,
+      "pt_fp16_compile_Msps": 30.69,
+      "cpp_cublas_fp16_Msps": 121.68,
+      "pt_int8_tc_Msps": 13.7,
+      "speedup_vs_pt_eager": 7.43,
+      "speedup_vs_pt_compile": 7.95,
+      "speedup_vs_cpp_cublas_fp16": 2.01,
+      "speedup_vs_int8_tc": 17.8,
+      "e2e_speedup_vs_cpp_cublas_fp16": 0.98
+    },
+    {
+      "batch": 10016,
+      "lop3_fast_us": 16.82,
+      "lop3_u8_us": 17.47,
+      "lop3_pack_us": 36.29,
+      "lop3_e2e_us": 53.76,
+      "pt_fp16_eager_us": 124.65,
+      "pt_fp16_compile_us": 132.89,
+      "cpp_cublas_fp16_us": 59.83,
+      "pt_int8_tc_us": 300.71,
+      "lop3_fast_Msps": 595.55,
+      "lop3_u8_Msps": 573.48,
+      "lop3_e2e_Msps": 186.32,
+      "pt_fp16_eager_Msps": 80.35,
+      "pt_fp16_compile_Msps": 75.37,
+      "cpp_cublas_fp16_Msps": 167.41,
+      "pt_int8_tc_Msps": 33.31,
+      "speedup_vs_pt_eager": 7.41,
+      "speedup_vs_pt_compile": 7.9,
+      "speedup_vs_cpp_cublas_fp16": 3.56,
+      "speedup_vs_int8_tc": 17.88,
+      "e2e_speedup_vs_cpp_cublas_fp16": 1.11
+    },
+    {
+      "batch": 65536,
+      "lop3_fast_us": 17.76,
+      "lop3_u8_us": 18.6,
+      "lop3_pack_us": 205.22,
+      "lop3_e2e_us": 223.83,
+      "pt_fp16_eager_us": 215.82,
+      "pt_fp16_compile_us": 470.96,
+      "cpp_cublas_fp16_us": 286.36,
+      "pt_int8_tc_us": 526.14,
+      "lop3_fast_Msps": 3689.61,
+      "lop3_u8_Msps": 3522.68,
+      "lop3_e2e_Msps": 292.79,
+      "pt_fp16_eager_Msps": 303.66,
+      "pt_fp16_compile_Msps": 139.15,
+      "cpp_cublas_fp16_Msps": 228.86,
+      "pt_int8_tc_Msps": 124.56,
+      "speedup_vs_pt_eager": 12.15,
+      "speedup_vs_pt_compile": 26.51,
+      "speedup_vs_cpp_cublas_fp16": 16.12,
+      "speedup_vs_int8_tc": 29.62,
+      "e2e_speedup_vs_cpp_cublas_fp16": 1.28
+    },
+    {
+      "batch": 262144,
+      "lop3_fast_us": 33.79,
+      "lop3_u8_us": 34.72,
+      "lop3_pack_us": 872.14,
+      "lop3_e2e_us": 906.86,
+      "pt_fp16_eager_us": 948.3,
+      "pt_fp16_compile_us": 1931.49,
+      "cpp_cublas_fp16_us": 869.55,
+      "pt_int8_tc_us": 1955.94,
+      "lop3_fast_Msps": 7758.05,
+      "lop3_u8_Msps": 7549.84,
+      "lop3_e2e_Msps": 289.07,
+      "pt_fp16_eager_Msps": 276.44,
+      "pt_fp16_compile_Msps": 135.72,
+      "cpp_cublas_fp16_Msps": 301.47,
+      "pt_int8_tc_Msps": 134.02,
+      "speedup_vs_pt_eager": 28.06,
+      "speedup_vs_pt_compile": 57.16,
+      "speedup_vs_cpp_cublas_fp16": 25.73,
+      "speedup_vs_int8_tc": 57.89,
+      "e2e_speedup_vs_cpp_cublas_fp16": 0.96
+    }
+  ],
+  "cold_dram_streaming": {
+    "batch": 65536,
+    "ring_mb_lop3": 308.3,
+    "ring_mb_fp16": 411.0,
+    "lop3_cold_us": 20.45,
+    "lop3_cold_Msps": 3205.0,
+    "cpp_fp16_cold_us": 298.78,
+    "cpp_fp16_cold_Msps": 219.3,
+    "cold_speedup_vs_cpp_fp16": 14.61,
+    "lop3_weight_bytes_per_sample": 0.0,
+    "lop3_input_bytes_per_sample": 97.25,
+    "fp16_weight_bytes_total": 105300,
+    "fp16_input_bytes_per_sample": 1568.0,
+    "lop3_effective_input_gbps": 313.3
+  },
+  "coexecution_duel": {
+    "llm_slab_mb": 256,
+    "llm_reps": 120,
+    "solo_llm_ms": 36.59,
+    "solo_llm_gbps": 880.4,
+    "matched_work_samples": 491520,
+    "co_lop3_llm_ms": 36.67,
+    "co_lop3_cls_ms": 6.29,
+    "co_lop3_llm_gbps": 878.5,
+    "co_lop3_llm_retention_pct": 99.79,
+    "co_lop3_sidecar_Msps": 13.4,
+    "co_fp16_llm_ms": 38.27,
+    "co_fp16_cls_ms": 20.45,
+    "co_fp16_llm_gbps": 841.7,
+    "co_fp16_llm_retention_pct": 95.61,
+    "co_fp16_sidecar_Msps": 12.8,
+    "stress_lop3_samples": 4096000,
+    "stress_lop3_llm_gbps": 869.9,
+    "stress_lop3_llm_retention_pct": 98.82,
+    "stress_lop3_Msps": 101.0,
+    "stress_fp16_samples": 2048000,
+    "stress_fp16_llm_gbps": 732.8,
+    "stress_fp16_llm_retention_pct": 83.24,
+    "stress_fp16_Msps": 42.3
+  },
+  "dmon_telemetry": {
+    "lop3_b4096": {
+      "sm_pct_mean": 100.0,
+      "mem_pct_mean": 0.0,
+      "samples": [
+        [
+          100,
+          0
+        ],
+        [
+          100,
+          0
+        ],
+        [
+          100,
+          0
+        ]
+      ]
+    },
+    "fp16_mlp_b4096": {
+      "sm_pct_mean": 88.7,
+      "mem_pct_mean": 26.7,
+      "samples": [
+        [
+          92,
+          28
+        ],
+        [
+          87,
+          26
+        ],
+        [
+          87,
+          26
+        ]
+      ]
+    }
+  },
+  "ncu_probe": {
+    "returncode": 1,
+    "permitted": false,
+    "output_excerpt": "==PROF== Connected to process 854950 (/usr/bin/python3.12)\n==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM\nprobe_ready\n==PROF== Disconnected from process 854950"
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "dataset": "mnist",
+  "classes": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "thresholds": [
+    0.15,
+    0.5,
+    0.8
+  ],
+  "in_dim": 2352,
+  "total_neural_gates": 3392,
+  "test_soft_acc": 0.9353,
+  "test_discrete_acc": 0.933,
+  "test_gpu_acc": 0.933,
+  "discretization_gap": 0.0022999999999999687,
+  "bit_exact_votes": "100000/100000",
+  "bit_exact_preds": "10000/10000",
+  "train_seconds": 277.81,
+  "sass_fast": {
+    "kernel_name": "lop3_mnist_infer_fast",
+    "total_instructions": 6432,
+    "code_bytes": 102912,
+    "l1_icache_bytes": 131072,
+    "fits_l1_icache": true,
+    "opcode_counts": {
+      "LOP3.LUT": 5732,
+      "LDG.E.CONSTANT": 665,
+      "NOP": 9,
+      "IMAD.WIDE": 6,
+      "STG.E": 4,
+      "IMAD.MOV.U32": 2,
+      "S2R": 2,
+      "EXIT": 2,
+      "SHF.R.S32.HI": 2,
+      "LEA": 2,
+      "LEA.HI.X": 2,
+      "IMAD": 1,
+      "ISETP.GE.AND": 1,
+      "ULDC.64": 1,
+      "BRA": 1
+    },
+    "lop3_count": 5732,
+    "ldg_count": 665,
+    "stg_count": 4,
+    "stl_count": 0,
+    "ldl_count": 0,
+    "lds_count": 0,
+    "sts_count": 0,
+    "ldc_count": 0,
+    "weight_ldg_count": 0,
+    "registers_per_thread": 255,
+    "spill_stores_bytes": 0,
+    "spill_loads_bytes": 0,
+    "stack_frame_bytes": 0,
+    "cmem_user_bytes": 0,
+    "gmem_bytes": 0,
+    "sass_excerpt": "/*0e60*/                   LOP3.LUT R103, R53, R42, R90, 0xcc, !PT ;                        /* 0x0000002a35677212 */\n/*0e70*/                   LOP3.LUT R134, R102, R39, R123, 0x7, !PT ;                       /* 0x0000002766867212 */\n/*0e80*/                   LOP3.LUT R42, R91, R44, R109, 0x8b, !PT ;                        /* 0x0000002c5b2a7212 */\n/*0e90*/                   LOP3.LUT R99, R99, R98, R118, 0x57, !PT ;                        /* 0x0000006263637212 */\n/*0ea0*/                   LOP3.LUT R102, R125, R53, R46, 0x3b, !PT ;                       /* 0x000000357d667212 */\n/*0eb0*/                   LOP3.LUT R109, R46, R43, R109, 0xaf, !PT ;                       /* 0x0000002b2e6d7212 */\n/*0ec0*/                   LOP3.LUT R96, R115, R81, R96, 0xd0, !PT ;                        /* 0x0000005173607212 */\n/*0ed0*/                   LOP3.LUT R98, R98, R94, R39, 0xee, !PT ;                         /* 0x0000005e62627212 */\n/*0ee0*/                   LOP3.LUT R125, R40, R86, R125, 0x5d, !PT ;                       /* 0x00000056287d7212 */\n/*0ef0*/                   LOP3.LUT R46, R86, R46, R123, 0x1f, !PT ;                        /* 0x0000002e562e7212 */\n/*0f00*/                   LOP3.LUT R86, R114, R86, R45, 0x98, !PT ;                        /* 0x0000005672567212 */\n/*0f10*/                   LOP3.LUT R39, R92, R70, R175, 0x5, !PT ;                         /* 0x000000465c277212 */\n/*0f20*/                   LOP3.LUT R114, R97, R114, R0, 0xba, !PT ;                        /* 0x0000007261727212 */\n/*0f30*/                   LOP3.LUT R53, R49, R112, R90, 0x23, !PT ;                        /* 0x0000007031357212 */\n/*0f40*/                   LOP3.LUT R116, R116, R79, R89, 0xda, !PT ;                       /* 0x0000004f74747212 */\n/*0f50*/                   LOP3.LUT R97, R95, R97, R0, 0x2a, !PT ;                          /* 0x000000615f617212 */\n/*0f60*/                   LOP3.LUT R89, R89, R96, R90, 0xf3, !PT ;                         /* 0x0000006059597212 */\n/*0f70*/                   LOP3.LUT R87, R90, R96, R91, 0x30, !PT ;                         /* 0x000000605a577212 */\n/*0f80*/                   LOP3.LUT R95, R118, R95, R104, 0xdc, !PT ;                       /* 0x0000005f765f7212 */\n/*0f90*/                   LOP3.LUT R49, R52, R113, R49, 0x3, !PT ;                         /* 0x0000007134317212 */\n/*0fa0*/                   LOP3.LUT R118, R51, R44, R118, 0x4c, !PT ;                       /* 0x0000002c33767212 */\n/*0fb0*/                   LOP3.LUT R88, R79, R0, R48, 0xb1, !PT ;                          /* 0x000000004f587212 */\n/*0fc0*/                   LOP3.LUT R90, R48, R85, R51, 0x11, !PT ;                         /* 0x00000055305a7212 */\n/*0fd0*/                   LOP3.LUT R45, R45, R43, R48, 0xed, !PT ;                         /* 0x0000002b2d2d7212 */\n/*0fe0*/                   LOP3.LUT R77, R77, R66, R69, 0x9a, !PT ;                         /* 0x000000424d4d7212 */\n/*0ff0*/                   LOP3.LUT R107, R107, R123, R44, 0xc5, !PT ;                      /* 0x0000007b6b6b7212 */\n/*1000*/                   LOP3.LUT R113, R44, R39, R113, 0x5d, !PT ;                       /* 0x000000272c717212 */\n/*1010*/                   LOP3.LUT R48, R96, R48, R41, 0xb5, !PT ;                         /* 0x0000003060307212 */\n/*1020*/                   LOP3.LUT R44, R104, R44, R123, 0x37, !PT ;                       /* 0x0000002c682c7212 */\n/*1030*/                   LOP3.LUT R96, R43, R96, R0.reuse, 0x12, !PT ;                    /* 0x000000602b607212 */\n/*1040*/                   LOP3.LUT R52, R123, R52, R39.reuse, 0xdd, !PT ;                  /* 0x000000347b347212 */\n/*1050*/                   LOP3.LUT R0, R85, R39, R0, 0x57, !PT ;                           /* 0x0000002755007212 */\n/*1060*/                   LOP3.LUT R43, R84, R93, R98, 0x33, !PT ;                         /* 0x0000005d542b7212 */\n/*1070*/                   LOP3.LUT R77, R77, R94, R39, 0x8e, !PT ;                         /* 0x0000005e4d4d7212 */\n/*1080*/                   LOP3.LUT R41, R39, R104, R40, 0xc4, !PT ;                        /* 0x0000006827297212 */\n/*1090*/                   LOP3.LUT R98, R98, R134, R127, 0x57, !PT ;                       /* 0x0000008662627212 */\n/*10a0*/                   LOP3.LUT R92, R122, R107, R134, 0x13, !PT ;                      /* 0x0000006b7a5c7212 */\n/*10b0*/                   LOP3.LUT R114, R102, R46, R114, 0xa3, !PT ;                      /* 0x0000002e66727212 */\n/*10c0*/                   LOP3.LUT R134, R134, R116, R97, 0xcd, !PT ;                      /* 0x0000007486867212 */\n/*10d0*/                   LOP3.LUT R91, R44, R130, R95, 0xde, !PT ;                        /* 0x000000822c5b7212 */"
+  },
+  "sass_u8": {
+    "kernel_name": "lop3_mnist_infer_u8",
+    "total_instructions": 6904,
+    "code_bytes": 110464,
+    "l1_icache_bytes": 131072,
+    "fits_l1_icache": true,
+    "opcode_counts": {
+      "LOP3.LUT": 5876,
+      "LDG.E.CONSTANT": 665,
+      "SHF.R.U32.HI": 123,
+      "IMAD.SHL.U32": 65,
+      "ISETP.GE.AND": 33,
+      "IADD3": 33,
+      "STG.E.U8": 24,
+      "BRA": 23,
+      "NOP": 11,
+      "IMAD.U32": 8,
+      "STG.E": 8,
+      "BSSY": 7,
+      "BSYNC": 7,
+      "EXIT": 4,
+      "IMAD.WIDE": 3,
+      "IMAD.MOV.U32": 2,
+      "S2R": 2,
+      "SHF.R.S32.HI": 2,
+      "LEA": 2,
+      "LEA.HI.X": 2,
+      "IMAD": 1,
+      "ULDC.64": 1,
+      "LEA.HI.X.SX32": 1,
+      "LEA.HI": 1
+    },
+    "lop3_count": 5876,
+    "ldg_count": 665,
+    "stg_count": 32,
+    "stl_count": 0,
+    "ldl_count": 0,
+    "lds_count": 0,
+    "sts_count": 0,
+    "ldc_count": 0,
+    "weight_ldg_count": 0,
+    "registers_per_thread": 255,
+    "spill_stores_bytes": 0,
+    "spill_loads_bytes": 0,
+    "stack_frame_bytes": 0,
+    "cmem_user_bytes": 0,
+    "gmem_bytes": 0,
+    "sass_excerpt": "/*0dd0*/                   LOP3.LUT R96, R77, R72.reuse, R96, 0x37, !PT ;                   /* 0x000000484d607212 */\n/*0de0*/                   LOP3.LUT R56, R56, R119, R77, 0xd5, !PT ;                        /* 0x0000007738387212 */\n/*0df0*/                   LOP3.LUT R81, R111, R72, R57, 0xf1, !PT ;                        /* 0x000000486f517212 */\n/*0e00*/                   LOP3.LUT R51, R119, R58, R63, 0x3b, !PT ;                        /* 0x0000003a77337212 */\n/*0e10*/                   LOP3.LUT R75, R118, R82, R75, 0x4c, !PT ;                        /* 0x00000052764b7212 */\n/*0e20*/                   LOP3.LUT R119, R52, R93, R119, 0x5d, !PT ;                       /* 0x0000005d34777212 */\n/*0e30*/                   LOP3.LUT R72, R93, R63, R116, 0x1f, !PT ;                        /* 0x0000003f5d487212 */\n/*0e40*/                   LOP3.LUT R50, R16, R17, R99, 0x4e, !PT ;                         /* 0x0000001110327212 */\n/*0e50*/                   LOP3.LUT R93, R113, R93, R100, 0x98, !PT ;                       /* 0x0000005d715d7212 */\n/*0e60*/                   LOP3.LUT R90, R90, R101, R120, 0x57, !PT ;                       /* 0x000000655a5a7212 */\n/*0e70*/                   LOP3.LUT R113, R88, R113, R47, 0xba, !PT ;                       /* 0x0000007158717212 */\n/*0e80*/                   LOP3.LUT R82, R99, R106, R82, 0xd0, !PT ;                        /* 0x0000006a63527212 */\n/*0e90*/                   LOP3.LUT R74, R74, R83, R118, 0x5, !PT ;                         /* 0x000000534a4a7212 */\n/*0ea0*/                   LOP3.LUT R77, R92, R6, R77, 0xcd, !PT ;                          /* 0x000000065c4d7212 */\n/*0eb0*/                   LOP3.LUT R101, R101, R95, R6, 0xee, !PT ;                        /* 0x0000005f65657212 */\n/*0ec0*/                   LOP3.LUT R76, R6, R75, R92, 0x85, !PT ;                          /* 0x0000004b064c7212 */\n/*0ed0*/                   LOP3.LUT R58, R67, R61, R102, 0x8b, !PT ;                        /* 0x0000003d433a7212 */\n/*0ee0*/                   LOP3.LUT R57, R84, R88, R47, 0x2a, !PT ;                         /* 0x0000005854397212 */\n/*0ef0*/                   LOP3.LUT R130, R49, R95, R92, 0xcc, !PT ;                        /* 0x0000005f31827212 */\n/*0f00*/                   LOP3.LUT R109, R22, R109, R59, 0x23, !PT ;                       /* 0x0000006d166d7212 */\n/*0f10*/                   LOP3.LUT R6, R115, R66, R79, 0xda, !PT ;                         /* 0x0000004273067212 */\n/*0f20*/                   LOP3.LUT R102, R63, R50, R102, 0xaf, !PT ;                       /* 0x000000323f667212 */\n/*0f30*/                   LOP3.LUT R84, R120, R84, R65, 0xdc, !PT ;                        /* 0x0000005478547212 */\n/*0f40*/                   LOP3.LUT R120, R68, R61, R120, 0x4c, !PT ;                       /* 0x0000003d44787212 */\n/*0f50*/                   LOP3.LUT R63, R91, R80, R68, 0x11, !PT ;                         /* 0x000000505b3f7212 */\n/*0f60*/                   LOP3.LUT R115, R51, R72, R113, 0xa3, !PT ;                       /* 0x0000004833737212 */\n/*0f70*/                   LOP3.LUT R92, R90, R51, R110, 0x54, !PT ;                        /* 0x000000335a5c7212 */\n/*0f80*/                   LOP3.LUT R22, R75, R111, R22, 0x3, !PT ;                         /* 0x0000006f4b167212 */\n/*0f90*/                   LOP3.LUT R68, R82, R91, R49, 0xb5, !PT ;                         /* 0x0000005b52447212 */\n/*0fa0*/                   LOP3.LUT R51, R94, R116, R61, 0xc5, !PT ;                        /* 0x000000745e337212 */\n/*0fb0*/                   LOP3.LUT R111, R61, R74, R111, 0x5d, !PT ;                       /* 0x0000004a3d6f7212 */\n/*0fc0*/                   LOP3.LUT R66, R66, R47, R91, 0xb1, !PT ;                         /* 0x0000002f42427212 */\n/*0fd0*/                   LOP3.LUT R49, R50, R82, R47, 0x12, !PT ;                         /* 0x0000005232317212 */\n/*0fe0*/                   LOP3.LUT R64, R64, R153, R14, 0x9a, !PT ;                        /* 0x0000009940407212 */\n/*0ff0*/                   LOP3.LUT R61, R65, R61, R116, 0x37, !PT ;                        /* 0x0000003d413d7212 */\n/*1000*/                   LOP3.LUT R47, R80, R74, R47, 0x57, !PT ;                         /* 0x0000004a502f7212 */\n/*1010*/                   LOP3.LUT R79, R79, R82, R59, 0xf3, !PT ;                         /* 0x000000524f4f7212 */\n/*1020*/                   LOP3.LUT R100, R100, R50, R91, 0xed, !PT ;                       /* 0x0000003264647212 */\n/*1030*/                   LOP3.LUT R59, R59, R82, R67, 0x30, !PT ;                         /* 0x000000523b3b7212 */\n/*1040*/                   LOP3.LUT R102, R102, R90, R125, 0xb2, !PT ;                      /* 0x0000005a66667212 */"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.94982,
+      "val_soft": 0.796,
+      "val_disc": 0.7884
+    },
+    {
+      "epoch": 20,
+      "loss": 0.30168,
+      "val_soft": 0.924,
+      "val_disc": 0.9214
+    },
+    {
+      "epoch": 40,
+      "loss": 0.28531,
+      "val_soft": 0.9278,
+      "val_disc": 0.9276
+    },
+    {
+      "epoch": 60,
+      "loss": 0.27919,
+      "val_soft": 0.9292,
+      "val_disc": 0.9288
+    },
+    {
+      "epoch": 80,
+      "loss": 0.276,
+      "val_soft": 0.9298,
+      "val_disc": 0.9254
+    },
+    {
+      "epoch": 100,
+      "loss": 0.27398,
+      "val_soft": 0.9304,
+      "val_disc": 0.9278
+    },
+    {
+      "epoch": 120,
+      "loss": 0.27264,
+      "val_soft": 0.93,
+      "val_disc": 0.9278
+    },
+    {
+      "epoch": 140,
+      "loss": 0.27191,
+      "val_soft": 0.9306,
+      "val_disc": 0.9282
+    },
+    {
+      "epoch": 160,
+      "loss": 0.27157,
+      "val_soft": 0.931,
+      "val_disc": 0.9286
+    },
+    {
+      "epoch": 180,
+      "loss": 0.27166,
+      "val_soft": 0.9306,
+      "val_disc": 0.9296
+    }
+  ]
+}
