@@ -124,7 +124,8 @@ def get_input(ds, synthetic):
 
 
 def train(ds, dst, steps=500, synthetic=False):
-    assert os.environ["CUDA_VISIBLE_DEVICES"] == "0"
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU required for training")
     assert not synthetic or dst.resolve() != (BASE / "outputs").resolve()
     torch.set_num_threads(1)
     torch.manual_seed(334)

@@ -547,6 +547,7 @@ def verify_bitstream(
         "cpu_h264_stderr": cpu_err,
         "cpu_decoded_bytes": len(cpu_yuv),
         "cpu_decoded_frames": cpu_frames,
+        "nvdec_skipped": cpu_only,
         "nvdec_h264_cuvid_ok": nvdec_ok,
         "nvdec_h264_cuvid_gpu": gpu_id,
         "nvdec_h264_cuvid_stderr": nvdec_err,
@@ -670,8 +671,12 @@ def main() -> int:
     print(f"Residuals:      zero_residual={ra['all_p_frames_zero_residual']} ({ra['verified_p_frames']}/{ra['total_p_frames']} P-frames, nonzero_cbp={ra['nonzero_cbp_mbs']}, intra_in_p={ra['intra_mbs_in_p_slices']}, {ra['nonzero_residual_pct']}%)")
     dec = rep["decoders"]
     print(f"CPU h264:       ok={dec['cpu_h264_ok']} frames={dec['cpu_decoded_frames']} bytes={dec['cpu_decoded_bytes']:,}")
-    print(f"NVDEC cuvid:    ok={dec['nvdec_h264_cuvid_ok']} (GPU {dec['nvdec_h264_cuvid_gpu']}) frames={dec['nvdec_decoded_frames']} bytes={dec['nvdec_decoded_bytes']:,}")
-    print(f"CPU vs NVDEC:   exact_bitwise_match={dec['exact_bitwise_match']} max_abs_diff={dec['max_abs_diff']} psnr={dec['psnr_db']}")
+    if dec.get("nvdec_skipped"):
+        print("NVDEC cuvid:    SKIPPED (--cpu-only)")
+        print("CPU vs NVDEC:   SKIPPED (--cpu-only)")
+    else:
+        print(f"NVDEC cuvid:    ok={dec['nvdec_h264_cuvid_ok']} (GPU {dec['nvdec_h264_cuvid_gpu']}) frames={dec['nvdec_decoded_frames']} bytes={dec['nvdec_decoded_bytes']:,}")
+        print(f"CPU vs NVDEC:   exact_bitwise_match={dec['exact_bitwise_match']} max_abs_diff={dec['max_abs_diff']} psnr={dec['psnr_db']}")
     if rep["mp4_container"] is not None:
         print(f"MP4 container:  ok={rep['mp4_container']['ok']} streams={len(rep['mp4_container'].get('streams', []))}")
     print(f"OVERALL PASS:   {rep['verdict']['overall_pass']}")

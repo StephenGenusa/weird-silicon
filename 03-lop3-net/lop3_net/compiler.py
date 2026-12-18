@@ -7,18 +7,43 @@ MIT License.
 from __future__ import annotations
 
 import ctypes
+import os
 import re
+import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from .layers import MultiBranchLOP3Net
+if TYPE_CHECKING:
+    from .layers import MultiBranchLOP3Net
 
-NVCC_BIN = "/usr/local/cuda-12.8/bin/nvcc"
-CUOBJDUMP_BIN = "/usr/local/cuda-12.8/bin/cuobjdump"
+
+def resolve_cuda_tool(name: str, env_var: Optional[str] = None) -> str:
+    """Resolve a CUDA CLI tool via env override, CUDA_HOME/CUDA_PATH, PATH, or /usr/local/cuda."""
+    if env_var:
+        override = os.environ.get(env_var)
+        if override:
+            return override
+    for home_var in ("CUDA_HOME", "CUDA_PATH"):
+        home = os.environ.get(home_var)
+        if home:
+            cand = Path(home) / "bin" / name
+            if cand.is_file():
+                return str(cand)
+    found = shutil.which(name)
+    if found:
+        return found
+    default_cand = Path("/usr/local/cuda/bin") / name
+    if default_cand.is_file():
+        return str(default_cand)
+    return name
+
+
+NVCC_BIN = resolve_cuda_tool("nvcc", "LOP3_NVCC")
+CUOBJDUMP_BIN = resolve_cuda_tool("cuobjdump", "LOP3_CUOBJDUMP")
 
 
 @dataclass
@@ -536,16 +561,60 @@ def _parse_ptxas_info(ptxas_log: str, kernel_name: str) -> Dict[str, int]:
     return info
 
 
-def inspect_sass(cubin_path: Path, ptxas_log: str, kernel_name: str) -> Tuple[SassStats, str]:
-    """Run cuobjdump -sass on cubin_path and extract exact instruction census."""
-    res = subprocess.run(
-        [CUOBJDUMP_BIN, "-sass", str(cubin_path)],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    full_sass = res.stdout
+_REG_RE = re.compile(r"\b(U?R\d+)\b")
+_MEM_BASE_RE = re.compile(r"\[([A-Z]*R\d+)(?:\.\d+)?(?:\s*[+-]\s*0x[0-9a-fA-F]+|\s*[+-]\s*\d+)?\]")
+_PTR_DERIVE_PREFIXES = ("LEA", "MOV", "IADD", "IADD3", "IMAD", "ULDC", "UMOV", "ULEA", "UIADD", "UIADD3", "UIMAD")
 
+
+def _count_non_input_ldgs(inst_lines: List[str]) -> int:
+    """Count LDG/LD instructions whose base address register is not derived from kernel arg 0 (c[0x0][0x160])."""
+    input_ptr_regs = set()
+    non_input_ldgs = 0
+    inst_re = re.compile(r"/\*[0-9a-fA-F]+\*/\s+(?:@!?P\d+\s+)?([A-Z0-9_.]+)(?:\s+(.*?))?\s*;")
+
+    for line in inst_lines:
+        m = inst_re.search(line)
+        if not m:
+            continue
+        op = m.group(1)
+        operands = m.group(2) or ""
+        parts = [p.strip() for p in operands.split(",")] if operands else []
+
+        is_ldg = op == "LDG" or op.startswith("LDG.") or op == "LD" or op.startswith("LD.")
+        if is_ldg:
+            mem_m = _MEM_BASE_RE.search(operands)
+            base_reg = mem_m.group(1) if mem_m else None
+            if base_reg is None or base_reg not in input_ptr_regs:
+                non_input_ldgs += 1
+            # Destination register of LDG now holds loaded data, not a pointer.
+            if parts:
+                dst_m = _REG_RE.search(parts[0])
+                if dst_m:
+                    input_ptr_regs.discard(dst_m.group(1))
+            continue
+
+        if not parts:
+            continue
+        dst_m = _REG_RE.search(parts[0])
+        if not dst_m:
+            continue
+        dst_reg = dst_m.group(1)
+        src_text = ",".join(parts[1:])
+        src_regs = set(_REG_RE.findall(src_text))
+        derives_from_arg0 = ("c[0x0][0x160]" in src_text) or (
+            any(op == p or op.startswith(p + ".") for p in _PTR_DERIVE_PREFIXES)
+            and bool(src_regs & input_ptr_regs)
+        )
+        if derives_from_arg0:
+            input_ptr_regs.add(dst_reg)
+        else:
+            input_ptr_regs.discard(dst_reg)
+
+    return non_input_ldgs
+
+
+def analyze_sass_text(full_sass: str, ptxas_log: str, kernel_name: str) -> Tuple[SassStats, str]:
+    """Parse cuobjdump -sass text and extract exact instruction census & non-input LDG count."""
     section_lines: List[str] = []
     in_fn = False
     for line in full_sass.splitlines():
@@ -586,6 +655,7 @@ def inspect_sass(cubin_path: Path, ptxas_log: str, kernel_name: str) -> Tuple[Sa
     lds_cnt = count_prefix("LDS")
     sts_cnt = count_prefix("STS")
     ldc_cnt = count_prefix("LDC")
+    weight_ldg_cnt = _count_non_input_ldgs(inst_lines)
 
     ptxas_info = _parse_ptxas_info(ptxas_log, kernel_name)
 
@@ -619,7 +689,7 @@ def inspect_sass(cubin_path: Path, ptxas_log: str, kernel_name: str) -> Tuple[Sa
         lds_count=lds_cnt,
         sts_count=sts_cnt,
         ldc_count=ldc_cnt,
-        weight_ldg_count=0,
+        weight_ldg_count=weight_ldg_cnt,
         registers_per_thread=ptxas_info["registers"],
         spill_stores_bytes=ptxas_info["spill_stores"],
         spill_loads_bytes=ptxas_info["spill_loads"],
@@ -629,6 +699,18 @@ def inspect_sass(cubin_path: Path, ptxas_log: str, kernel_name: str) -> Tuple[Sa
         sass_excerpt=excerpt,
     )
     return stats, "\n".join(section_lines)
+
+
+def inspect_sass(cubin_path: Path, ptxas_log: str, kernel_name: str) -> Tuple[SassStats, str]:
+    """Run cuobjdump -sass on cubin_path and extract exact instruction census."""
+    cuobjdump_bin = resolve_cuda_tool("cuobjdump", "LOP3_CUOBJDUMP")
+    res = subprocess.run(
+        [cuobjdump_bin, "-sass", str(cubin_path)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return analyze_sass_text(res.stdout, ptxas_log, kernel_name)
 
 
 class CompiledLOP3Kernel:
@@ -812,9 +894,10 @@ def compile_lop3_net(
     src = generate_cuda_source(model, kernel_prefix=kernel_prefix)
     cu_path.write_text(src, encoding="utf-8")
 
+    nvcc_bin = resolve_cuda_tool("nvcc", "LOP3_NVCC")
     res_cubin = subprocess.run(
         [
-            NVCC_BIN,
+            nvcc_bin,
             f"-arch={arch}",
             "-O3",
             "--cubin",
@@ -831,7 +914,7 @@ def compile_lop3_net(
 
     subprocess.run(
         [
-            NVCC_BIN,
+            nvcc_bin,
             f"-arch={arch}",
             "-O3",
             "--shared",
