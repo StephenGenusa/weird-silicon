@@ -120,6 +120,11 @@ def main() -> int:
                     env=env,
                     verbose=args.verbose,
                 ))
+            results.append(_run(
+                "02-pte-tuning: test_pte_mmu_demo.py (no shell injection & temp cleanup)",
+                [py, str(ROOT / "02-pte-tuning" / "test_pte_mmu_demo.py")],
+                verbose=args.verbose,
+            ))
         else:
             results.append(_skip("02-pte-tuning: pte_mmu_demo.c", "requires Linux x86-64 with AVX2 and gcc"))
 

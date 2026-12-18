@@ -42,6 +42,22 @@ typedef struct {
     PteEntry *entries;
 } PteAdapter;
 
+static char g_synth_path[64] = "";
+
+static void cleanup_synth_file(void) {
+    if (g_synth_path[0] != '\0') {
+        unlink(g_synth_path);
+        g_synth_path[0] = '\0';
+    }
+}
+
+static void die(const char *msg) {
+    fprintf(stderr, "Error: %s\n", msg);
+    exit(1);
+}
+
+#define CHECK(cond, msg) do { if (!(cond)) die(msg); } while (0)
+
 static double now_ms(void) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
@@ -90,7 +106,10 @@ static int apply_pte_mmap(char *va, int fd, const PteAdapter *ad, uint32_t layer
         if (gdst < lo || gdst >= hi) continue;
         uint32_t ldst = gdst - lo;
         uint32_t lsrc = gsrc - lo;
-        assert(lsrc < pages_per_layer);
+        if (lsrc >= pages_per_layer) {
+            fprintf(stderr, "Adapter entry %u out of layer bounds (lsrc=%u >= %u)\n", i, lsrc, pages_per_layer);
+            return -1;
+        }
         void *r = mmap(va + (size_t)ldst * PAGE_BYTES, PAGE_BYTES, PROT_READ,
                        MAP_FIXED | MAP_SHARED, fd, (off_t)((size_t)lsrc * PAGE_BYTES));
         if (r != va + (size_t)ldst * PAGE_BYTES) {
@@ -209,13 +228,41 @@ static int count_vmas(void) {
 }
 
 static void run_sha256sum(const char *path, char *out_hex, size_t out_sz) {
-    char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "sha256sum \"%s\"", path);
-    FILE *p = popen(cmd, "r");
-    assert(p != NULL);
-    if (fscanf(p, "%64s", out_hex) != 1) out_hex[0] = 0;
-    pclose(p);
-    (void)out_sz;
+    CHECK(out_sz >= 65, "SHA-256 output buffer too small");
+    int pfd[2];
+    CHECK(pipe(pfd) == 0, "pipe() failed for sha256sum");
+    pid_t pid = fork();
+    CHECK(pid >= 0, "fork() failed for sha256sum");
+    if (pid == 0) {
+        close(pfd[0]);
+        if (dup2(pfd[1], STDOUT_FILENO) < 0) _exit(127);
+        close(pfd[1]);
+        char *argv[] = {"sha256sum", "--", (char *)path, NULL};
+        execvp("sha256sum", argv);
+        _exit(127);
+    }
+    close(pfd[1]);
+    char buf[256];
+    size_t total = 0;
+    while (total + 1 < sizeof(buf)) {
+        ssize_t n = read(pfd[0], buf + total, sizeof(buf) - 1 - total);
+        if (n <= 0) break;
+        total += (size_t)n;
+    }
+    buf[total] = '\0';
+    close(pfd[0]);
+    int status = 0;
+    CHECK(waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "sha256sum failed");
+    const char *p = buf;
+    if (*p == '\\') p++;  // GNU sha256sum escapes filenames containing '\\' or '\n'
+    size_t len = 0;
+    while (len < 64 && p[len] != '\0' && p[len] != ' ' && p[len] != '\t' && p[len] != '\n') {
+        out_hex[len] = p[len];
+        len++;
+    }
+    out_hex[len] = '\0';
+    CHECK(len == 64, "Unexpected sha256sum digest length");
 }
 
 static void touch_all_pages(const char *va, size_t nbytes) {
@@ -237,7 +284,8 @@ int main(int argc, char **argv) {
     uint32_t layer_slot = (uint32_t)atoi(argv[4]);
     const char *out_json = (argc >= 6) ? argv[5] : NULL;
 
-    assert(getpagesize() == (int)PAGE_BYTES);
+    CHECK(getpagesize() == (int)PAGE_BYTES, "Host page size must be 4096 bytes");
+    atexit(cleanup_synth_file);
 
     PteAdapter ad_a = load_pte(path_a);
     PteAdapter ad_b = load_pte(path_b);
@@ -245,14 +293,14 @@ int main(int argc, char **argv) {
     int nc = (int)ad_a.hdr.hidden_size;
     size_t expected_bytes = (size_t)nr * nc * 2;
 
-    char synth_path[] = "/tmp/pte_mmu_demo_synth_XXXXXX";
     int is_synthetic = (strcmp(backing_arg, "--synthetic") == 0);
     const char *backing_path = backing_arg;
     if (is_synthetic) {
-        int sfd = mkstemp(synth_path);
-        assert(sfd >= 0);
+        snprintf(g_synth_path, sizeof(g_synth_path), "/tmp/pte_mmu_demo_synth_XXXXXX");
+        int sfd = mkstemp(g_synth_path);
+        CHECK(sfd >= 0, "mkstemp() failed for synthetic backing file");
         uint16_t *row_buf = (uint16_t *)malloc(PAGE_BYTES);
-        assert(row_buf != NULL);
+        CHECK(row_buf != NULL, "malloc() failed for synthetic backing buffer");
         uint32_t seed = 0x1337C0DEu;
         size_t pages = expected_bytes / PAGE_BYTES;
         for (size_t p = 0; p < pages; p++) {
@@ -264,51 +312,57 @@ int main(int argc, char **argv) {
                 uint16_t mant = (uint16_t)((seed >> 16) & 0x7Fu);
                 row_buf[k] = (uint16_t)(sign | exp | mant);
             }
-            assert(write(sfd, row_buf, PAGE_BYTES) == (ssize_t)PAGE_BYTES);
+            CHECK(write(sfd, row_buf, PAGE_BYTES) == (ssize_t)PAGE_BYTES,
+                  "write() failed while creating synthetic backing file");
         }
         free(row_buf);
         close(sfd);
-        backing_path = synth_path;
+        backing_path = g_synth_path;
     }
 
     struct stat st_file;
-    assert(stat(backing_path, &st_file) == 0);
+    CHECK(stat(backing_path, &st_file) == 0, "stat() failed on backing file");
     size_t nbytes = (size_t)st_file.st_size;
-    assert(nbytes % PAGE_BYTES == 0);
-    assert(expected_bytes == nbytes);
+    CHECK(nbytes % PAGE_BYTES == 0, "Backing file size must be a multiple of 4096 bytes");
+    CHECK(expected_bytes == nbytes, "Backing file size does not match adapter dimensions");
     uint32_t pages_per_layer = (uint32_t)(nbytes / PAGE_BYTES);
 
     char sha_before[80] = {0}, sha_after[80] = {0};
     run_sha256sum(backing_path, sha_before, sizeof(sha_before));
 
     int fd = open(backing_path, O_RDONLY);
-    assert(fd >= 0);
+    CHECK(fd >= 0, "open() failed on backing file");
 
     // 1) Create THREE simultaneous MAP_SHARED read-only mappings of the EXACT same backing file!
     char *va_base = (char *)mmap(NULL, nbytes, PROT_READ, MAP_SHARED, fd, 0);
     char *va_a    = (char *)mmap(NULL, nbytes, PROT_READ, MAP_SHARED, fd, 0);
     char *va_b    = (char *)mmap(NULL, nbytes, PROT_READ, MAP_SHARED, fd, 0);
-    assert(va_base != MAP_FAILED && va_a != MAP_FAILED && va_b != MAP_FAILED);
+    CHECK(va_base != MAP_FAILED && va_a != MAP_FAILED && va_b != MAP_FAILED, "mmap() failed");
 
     int vmas_before = count_vmas();
     int remaps_a = 0, remaps_b = 0;
 
     double t0 = now_ms();
-    assert(apply_pte_mmap(va_a, fd, &ad_a, layer_slot, pages_per_layer, &remaps_a) == 0);
+    CHECK(apply_pte_mmap(va_a, fd, &ad_a, layer_slot, pages_per_layer, &remaps_a) == 0,
+          "apply_pte_mmap failed for Adapter A");
     double setup_a_ms = now_ms() - t0;
 
     t0 = now_ms();
-    assert(apply_pte_mmap(va_b, fd, &ad_b, layer_slot, pages_per_layer, &remaps_b) == 0);
+    CHECK(apply_pte_mmap(va_b, fd, &ad_b, layer_slot, pages_per_layer, &remaps_b) == 0,
+          "apply_pte_mmap failed for Adapter B");
     double setup_b_ms = now_ms() - t0;
 
     // Also measure live in-place hot-switch (restore Base -> attach B) on a 4th mapping
     char *va_hot = (char *)mmap(NULL, nbytes, PROT_READ, MAP_SHARED, fd, 0);
-    assert(va_hot != MAP_FAILED);
-    assert(apply_pte_mmap(va_hot, fd, &ad_a, layer_slot, pages_per_layer, NULL) == 0);
+    CHECK(va_hot != MAP_FAILED, "mmap() failed for hot-switch mapping");
+    CHECK(apply_pte_mmap(va_hot, fd, &ad_a, layer_slot, pages_per_layer, NULL) == 0,
+          "apply_pte_mmap failed for hot-switch Adapter A");
     double t_sw = now_ms();
     // Reset to Base in 1 mmap call, then attach Adapter B!
-    assert(mmap(va_hot, nbytes, PROT_READ, MAP_FIXED | MAP_SHARED, fd, 0) == va_hot);
-    assert(apply_pte_mmap(va_hot, fd, &ad_b, layer_slot, pages_per_layer, NULL) == 0);
+    CHECK(mmap(va_hot, nbytes, PROT_READ, MAP_FIXED | MAP_SHARED, fd, 0) == va_hot,
+          "mmap() reset failed for hot-switch");
+    CHECK(apply_pte_mmap(va_hot, fd, &ad_b, layer_slot, pages_per_layer, NULL) == 0,
+          "apply_pte_mmap failed for hot-switch Adapter B");
     double hot_switch_ms = now_ms() - t_sw;
     munmap(va_hot, nbytes);
 
@@ -467,7 +521,7 @@ int main(int argc, char **argv) {
 
     if (out_json) {
         FILE *jf = fopen(out_json, "w");
-        assert(jf != NULL);
+        CHECK(jf != NULL, "Failed to open output JSON path for writing");
         fprintf(jf,
             "{\n"
             "  \"backing_file\": \"%s\",\n"
@@ -522,7 +576,7 @@ int main(int argc, char **argv) {
     munmap(va_a, nbytes);
     munmap(va_b, nbytes);
     close(fd);
-    if (is_synthetic) unlink(synth_path);
+    if (is_synthetic) cleanup_synth_file();
     free(copy_a); free(copy_b);
     free(x); free(y_base); free(y_mmu_a); free(y_copy_a); free(y_mmu_b); free(y_copy_b);
     free(ad_a.entries); free(ad_b.entries);
