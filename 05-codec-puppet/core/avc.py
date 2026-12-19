@@ -1,11 +1,7 @@
 """Fixed 256x256 Annex B, H.264 Baseline, 25 fps. No encoder dependency."""
 
-import sys
-from pathlib import Path
-
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "reference"))
 from avc_atlas import PPS, end, iframe, nal, se, u, ue
 
 # Level 3, 2 reference frames, 16-bit type-0 POC, progressive, VUI 50/2.
