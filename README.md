@@ -10,7 +10,7 @@ Compile a 32-layer CNN into a standard `.h264` video file (`0` residuals, `SM = 
 [![Sister Repo: llm.asm](https://img.shields.io/badge/sister%20repo-alesha--pro%2Fllm.asm-38bdf8?style=flat-square)](https://github.com/alesha-pro/llm.asm)
 [![X / Twitter](https://img.shields.io/badge/X-@superalesha-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/superalesha)
 [![Experiments](https://img.shields.io/badge/experiments-5%20PASS%20%7C%201%20KILLED-4ade80?style=flat-square)](#the-five-experiments)
-[![License: MIT](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-ef4444?style=flat-square)](LICENSE)
 
 [The 5 Experiments](#the-five-experiments) · [1-Command Quick Verify](#1-command-quick-verify-mac--linux-no-gpu-required) · [Architecture Map](#silicon-map) · [Killed Experiments (TEX-KAN)](#killed-experiments-tex-kan-no-go) · [Sister Repo: llm.asm](https://github.com/alesha-pro/llm.asm)
 
@@ -98,4 +98,4 @@ Additional disqualifiers: hardware mipmap LOD smoothing (`LOD 0.5`) reduced nois
 
 - **Sister repository:** [**`alesha-pro/llm.asm`**](https://github.com/alesha-pro/llm.asm) - a self-evolving bare-metal UEFI Ring-0 AI OS and hand-assembled SM86 SASS inference engine running `Qwen4-35B-A3B` with zero Linux, zero CUDA, and zero `libc`.
 - **Follow builds & hardware teardowns on X:** [**`@superalesha`**](https://x.com/superalesha)
-- **License:** [MIT](LICENSE). Note on [`05-codec-puppet`](05-codec-puppet/): evaluation used the GRID Audio-Visual Speech Corpus speaker `s1` (`CC-BY-4.0`, Zenodo `10.5281/zenodo.3625687`); no third-party dataset video or audio is redistributed in this repository.
+- **License:** [MITNC-1.0](LICENSE) (MIT + NO CLAUDE License); the initial release was published under MIT, see [NOTICE](NOTICE). Note on [`05-codec-puppet`](05-codec-puppet/): evaluation used the GRID Audio-Visual Speech Corpus speaker `s1` (`CC-BY-4.0`, Zenodo `10.5281/zenodo.3625687`); no third-party dataset video or audio is redistributed in this repository.
