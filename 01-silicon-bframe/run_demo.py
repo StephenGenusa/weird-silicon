@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Tuple
 
-from audit_zero_residual import audit_h264, split_annex_b
+from audit_zero_residual import audit_h264, split_annex_b, verify_itu_reference
 
 
 class _BitWriter:
@@ -280,13 +280,24 @@ def main() -> int:
         n_frames = len(raw_y) // frame_size
         print(f"[decode] backend={hw} | decoded {n_frames} frames ({len(raw_y):,} px) in {ms:.1f} ms")
 
-        if args.verify_bit_exact and hw != "none":
-            cpu_y, cpu_ms = decode_h264_y_planes(stream_path, "none")
-            exact = (raw_y == cpu_y)
-            diff_px = 0 if exact else sum(a != b for a, b in zip(raw_y, cpu_y))
-            print(f"[verify] {hw} vs CPU h264: diff_pixels={diff_px} / {len(raw_y):,} (CPU {cpu_ms:.1f} ms)")
-            if not exact:
-                return 1
+        if args.verify_bit_exact:
+            if hw != "none":
+                cpu_y, cpu_ms = decode_h264_y_planes(stream_path, "none")
+                exact = (raw_y == cpu_y)
+                diff_px = 0 if exact else sum(a != b for a, b in zip(raw_y, cpu_y))
+                print(f"[verify] {hw} vs CPU h264: diff_pixels={diff_px} / {len(raw_y):,} (CPU {cpu_ms:.1f} ms)")
+                if not exact:
+                    return 1
+            else:
+                t_ref = time.perf_counter()
+                diff_px, checked_px = verify_itu_reference(full_stream, raw_y)
+                ref_ms = (time.perf_counter() - t_ref) * 1000.0
+                print(
+                    f"[verify] CPU h264 vs ITU-T H.264 ref: diff_pixels={diff_px} / {checked_px:,} "
+                    f"(ref {ref_ms:.1f} ms)"
+                )
+                if diff_px != 0:
+                    return 1
 
         last_y = raw_y[(n_frames - 1) * frame_size : n_frames * frame_size]
         denoised_rgb = unpack_canvas_to_rgb(last_y, tile_w=tile_w, tile_h=tile_h, crop_px=pad_px)
