@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-"""Core PTE-TUNING differentiable page-remapping / page-swapping module for frozen BF16 gate_proj."""
+"""Core PTE-TUNING differentiable page-remapping / page-swapping module for frozen BF16 Linear layers.
+
+Supports any 4-KiB page-aligned BF16 Linear projection:
+- k pages per row (row_bytes == k * 4096, e.g. Qwen3-1.7B gate/up k=1, down k=3; Qwen3-8B gate/up k=2, down k=6)
+- m rows per page (4096 % row_bytes == 0, e.g. Qwen3-0.6B gate/up m=2)
+"""
+from __future__ import annotations
+
 import hashlib
-import math
+import json
 import struct
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -13,10 +20,41 @@ import torch.nn.functional as F
 PAGE_BYTES = 4096
 BF16_PER_PAGE = PAGE_BYTES // 2  # 2048
 PTE_MAGIC = b"PTEADPT1"
-HEADER_FMT = "<8sIIIIIII"  # 36 bytes? Wait: 8 + 7*4 = 36 -> let us make it 32 bytes: <8sIIIIII (8 + 6*4 = 32)
-HEADER_FMT = "<8sIIIIII"    # magic(8), version(4), mode(4), page_bytes(4), num_entries(4), hidden_size(4), intermediate_size(4) = 32 bytes
+HEADER_FMT = "<8sIIIIII"  # magic(8), version(4), mode(4), page_bytes(4), num_entries(4), in_features(4), out_features(4) = 32 bytes
 HEADER_SIZE = struct.calcsize(HEADER_FMT)
 assert HEADER_SIZE == 32
+
+PROJ_ALIASES = {
+    "gate_proj": "mlp.gate_proj",
+    "up_proj": "mlp.up_proj",
+    "down_proj": "mlp.down_proj",
+    "q_proj": "self_attn.q_proj",
+    "k_proj": "self_attn.k_proj",
+    "v_proj": "self_attn.v_proj",
+    "o_proj": "self_attn.o_proj",
+}
+
+
+def resolve_proj_path(proj: str) -> str:
+    """Resolve short projection names ('gate_proj', 'down_proj', ...) to dotted layer paths."""
+    return PROJ_ALIASES.get(proj, proj)
+
+
+def get_layer_linear(model, layer_idx: int, proj: str = "mlp.gate_proj") -> nn.Module:
+    """Fetch a named linear submodule on model.model.layers[layer_idx]."""
+    mod = model.model.layers[layer_idx]
+    for part in resolve_proj_path(proj).split("."):
+        mod = getattr(mod, part)
+    return mod
+
+
+def set_layer_linear(model, layer_idx: int, proj: str, new_module: nn.Module) -> None:
+    """Replace a named linear submodule on model.model.layers[layer_idx]."""
+    parts = resolve_proj_path(proj).split(".")
+    parent = model.model.layers[layer_idx]
+    for part in parts[:-1]:
+        parent = getattr(parent, part)
+    setattr(parent, parts[-1], new_module)
 
 
 def tensor_sha256(t: torch.Tensor) -> str:
@@ -25,7 +63,12 @@ def tensor_sha256(t: torch.Tensor) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def build_group_indices(weight_pages: torch.Tensor, group_size: int, strategy: str = "norm_diverse", seed: int = 42) -> Tuple[torch.Tensor, torch.Tensor]:
+def build_group_indices(
+    weight_pages: torch.Tensor,
+    group_size: int,
+    strategy: str = "norm_diverse",
+    seed: int = 42,
+) -> Tuple[torch.Tensor, torch.Tensor]:
     """Partition N pages into [N // group_size, group_size] disjoint groups.
     Returns (idx [num_groups, group_size], inv_idx [N]).
     """
@@ -39,7 +82,6 @@ def build_group_indices(weight_pages: torch.Tensor, group_size: int, strategy: s
         # Sort by L2 norm, then transpose-interleave so each group spans the full norm spectrum
         norms = weight_pages.float().norm(dim=-1).cpu()
         order = torch.argsort(norms)
-        # order shaped [group_size, num_groups] -> transpose to [num_groups, group_size]
         perm = order.view(group_size, num_groups).t().contiguous().view(-1)
     elif strategy == "random":
         g = torch.Generator().manual_seed(seed)
@@ -54,13 +96,12 @@ def build_group_indices(weight_pages: torch.Tensor, group_size: int, strategy: s
 
 
 class PTEGateLinear(nn.Module):
-    """Wraps a frozen BF16 gate_proj nn.Linear with differentiable Linux 4-KiB page remapping/swapping.
+    """Wraps any frozen 4-KiB page-aligned BF16 nn.Linear with differentiable Linux page remapping/swapping.
 
     Zero weight bytes are ever modified: self.weight is frozen (requires_grad=False).
-    - If in_features == 4096 (Qwen3-8B): each row = 8192 bytes = 2 Linux 4-KiB pages (left half, right half).
-      Left pages (even physical indices) remap among left pages; right pages (odd) remap among right pages.
-    - If in_features == 1024 (Qwen3-0.6B): each 2 consecutive rows = 4096 bytes = 1 Linux 4-KiB page.
-      Pages remap among all 1536 physical pages of gate_proj.
+    - If row_bytes == k * 4096 (k >= 1): each row spans k Linux 4-KiB pages; slice s remaps among slice-s pages
+      (physical page indices r * k + s).
+    - If 4096 % row_bytes == 0 (m = 4096 // row_bytes rows per page): pages remap among all out_features // m pages.
     """
 
     def __init__(
@@ -72,68 +113,74 @@ class PTEGateLinear(nn.Module):
         strategy: str = "norm_diverse",
         alpha_init: float = 2.0,
         seed: int = 42,
+        proj: str = "mlp.gate_proj",
     ):
         super().__init__()
-        assert orig_linear.bias is None, "Expected bias=None for Qwen3 gate_proj"
+        assert orig_linear.bias is None, f"Expected bias=None for PTE linear ({proj})"
         self.layer_idx = layer_idx
         self.mode = mode
         self.group_size = group_size
+        self.proj_path = resolve_proj_path(proj)
         self.out_features, self.in_features = orig_linear.weight.shape
         self.register_buffer("weight", orig_linear.weight.detach())  # strictly frozen!
         self.weight.requires_grad_(False)
 
-        row_bytes = self.in_features * 2  # BF16 = 2 bytes
-        if row_bytes == 2 * PAGE_BYTES:
-            # Qwen3-8B: 2 pages per row (left 0..2047, right 2048..4095)
-            self.layout = "two_pages_per_row"
-            self.pages_per_layer = self.out_features * 2
-            w_l = self.weight[:, :BF16_PER_PAGE]
-            w_r = self.weight[:, BF16_PER_PAGE:]
-            idx_l, inv_l = build_group_indices(w_l, group_size, strategy, seed + layer_idx * 2)
-            idx_r, inv_r = build_group_indices(w_r, group_size, strategy, seed + layer_idx * 2 + 1)
-            self.register_buffer("idx_l", idx_l.to(self.weight.device))
-            self.register_buffer("inv_l", inv_l.to(self.weight.device))
-            self.register_buffer("idx_r", idx_r.to(self.weight.device))
-            self.register_buffer("inv_r", inv_r.to(self.weight.device))
-            self.num_groups_per_half = self.out_features // group_size
-            self._init_logits(self.num_groups_per_half, num_halves=2, alpha_init=alpha_init)
+        elem_bytes = self.weight.element_size()
+        row_bytes = self.in_features * elem_bytes
+        if row_bytes >= PAGE_BYTES and row_bytes % PAGE_BYTES == 0:
+            self.layout = "k_pages_per_row"
+            self.num_slices = row_bytes // PAGE_BYTES
+            self.pages_per_row: float = float(self.num_slices)
+            self.pages_per_layer = self.out_features * self.num_slices
+            self.num_groups_per_slice = self.out_features // group_size
+            self.num_groups_per_half = self.num_groups_per_slice  # backwards-compatible alias
+            elems_per_page = PAGE_BYTES // elem_bytes
+            for s in range(self.num_slices):
+                w_s = self.weight[:, s * elems_per_page : (s + 1) * elems_per_page]
+                idx_s, inv_s = build_group_indices(
+                    w_s, group_size, strategy, seed + layer_idx * self.num_slices + s
+                )
+                self.register_buffer(f"idx_{s}", idx_s.to(self.weight.device))
+                self.register_buffer(f"inv_{s}", inv_s.to(self.weight.device))
+            self._init_logits(self.num_groups_per_slice, num_slices=self.num_slices, alpha_init=alpha_init)
         elif PAGE_BYTES % row_bytes == 0:
-            # Qwen3-0.6B: 2 rows per 4-KiB page
             self.layout = "multi_rows_per_page"
+            self.num_slices = 1
             self.rows_per_page = PAGE_BYTES // row_bytes
+            self.pages_per_row = 1.0 / float(self.rows_per_page)
             self.pages_per_layer = self.out_features // self.rows_per_page
-            w_pages = self.weight.view(self.pages_per_layer, BF16_PER_PAGE)
+            elems_per_page = PAGE_BYTES // elem_bytes
+            w_pages = self.weight.view(self.pages_per_layer, elems_per_page)
             idx_p, inv_p = build_group_indices(w_pages, group_size, strategy, seed + layer_idx)
-            self.register_buffer("idx_p", idx_p.to(self.weight.device))
-            self.register_buffer("inv_p", inv_p.to(self.weight.device))
+            self.register_buffer("idx_0", idx_p.to(self.weight.device))
+            self.register_buffer("inv_0", inv_p.to(self.weight.device))
             self.num_groups = self.pages_per_layer // group_size
-            self._init_logits(self.num_groups, num_halves=1, alpha_init=alpha_init)
+            self.num_groups_per_slice = self.num_groups
+            self._init_logits(self.num_groups, num_slices=1, alpha_init=alpha_init)
         else:
-            raise ValueError(f"Unsupported row_bytes={row_bytes} for 4096-byte page alignment")
+            raise ValueError(
+                f"Unsupported row_bytes={row_bytes} for {PAGE_BYTES}-byte page alignment "
+                f"(shape={tuple(self.weight.shape)}, proj={self.proj_path})"
+            )
 
         self.tau = 1.0
         self.gumbel_scale = 0.0
         self.hard_eval = False
         self.identity_mode = False
-        # Optional pruned hard override: [num_halves, num_groups, G] int64 target slot within group
+        # Optional pruned hard override: list of length num_slices, each [num_groups, G] int64 target slot
         self.pruned_targets: Optional[List[torch.Tensor]] = None
 
-    def _init_logits(self, num_groups: int, num_halves: int, alpha_init: float):
+    def _init_logits(self, num_groups: int, num_slices: int, alpha_init: float):
         G = self.group_size
         dev = self.weight.device
         if self.mode == "remap":
             eye = torch.eye(G, device=dev, dtype=torch.float32) * alpha_init
             base = eye.unsqueeze(0).expand(num_groups, G, G).clone()
-            if num_halves == 2:
-                self.logits_l = nn.Parameter(base.clone())
-                self.logits_r = nn.Parameter(base.clone())
-            else:
-                self.logits_p = nn.Parameter(base.clone())
+            self.slice_logits = nn.ParameterList([nn.Parameter(base.clone()) for _ in range(num_slices)])
         elif self.mode == "swap":
             # 1 identity + C(G, 2) pairwise swaps per group
             pairs = [(u, v) for u in range(G) for v in range(u + 1, G)]
             self.num_opts = 1 + len(pairs)
-            # Build basis permutation matrices [num_opts, G, G]
             basis = torch.zeros(self.num_opts, G, G, device=dev, dtype=torch.float32)
             basis[0] = torch.eye(G, device=dev)
             for k, (u, v) in enumerate(pairs, start=1):
@@ -146,19 +193,14 @@ class PTEGateLinear(nn.Module):
             self.swap_pairs = pairs
             init_vec = torch.zeros(num_groups, self.num_opts, device=dev, dtype=torch.float32)
             init_vec[:, 0] = alpha_init
-            if num_halves == 2:
-                self.logits_l = nn.Parameter(init_vec.clone())
-                self.logits_r = nn.Parameter(init_vec.clone())
-            else:
-                self.logits_p = nn.Parameter(init_vec.clone())
+            self.slice_logits = nn.ParameterList([nn.Parameter(init_vec.clone()) for _ in range(num_slices)])
         else:
             raise ValueError(f"Unknown mode: {self.mode}")
 
     def _routing_matrix(self, logits: torch.Tensor, pruned_idx: Optional[torch.Tensor] = None) -> torch.Tensor:
-        """Returns routing matrix P of shape [num_groups, G, G] (in BF16 for fast matmul)."""
+        """Returns routing matrix P of shape [num_groups, G, G] (in weight dtype for fast matmul)."""
         G = self.group_size
         if pruned_idx is not None:
-            # pruned_idx: [num_groups, G] -> one-hot [num_groups, G, G]
             return F.one_hot(pruned_idx, num_classes=G).to(dtype=self.weight.dtype)
 
         if self.mode == "remap":
@@ -176,7 +218,6 @@ class PTEGateLinear(nn.Module):
             p_ste = p_hard - p_soft.detach() + p_soft
             return p_ste.to(dtype=self.weight.dtype)
         else:
-            # mode == "swap": logits [num_groups, num_opts]
             if self.hard_eval or not self.training:
                 opt = logits.argmax(dim=-1)
                 return self.swap_basis[opt].to(dtype=self.weight.dtype)
@@ -189,24 +230,19 @@ class PTEGateLinear(nn.Module):
             opt = noisy.argmax(dim=-1)
             probs_hard = F.one_hot(opt, num_classes=self.num_opts).to(dtype=probs.dtype)
             probs_ste = probs_hard - probs.detach() + probs
-            # P = einsum("go,oij->gij", probs_ste, swap_basis)
             P = torch.einsum("go,oij->gij", probs_ste, self.swap_basis)
             return P.to(dtype=self.weight.dtype)
 
     def expected_active_edits(self) -> torch.Tensor:
         """Differentiable expected number of non-identity page remaps (or swaps)."""
-        def _count(logits):
+        def _count(logits: torch.Tensor) -> torch.Tensor:
+            p = F.softmax(logits / self.tau, dim=-1)
             if self.mode == "remap":
-                p = F.softmax(logits / self.tau, dim=-1)
                 diag = torch.diagonal(p, dim1=-2, dim2=-1)
                 return (1.0 - diag).sum()
-            else:
-                p = F.softmax(logits / self.tau, dim=-1)
-                return (1.0 - p[:, 0]).sum()
+            return (1.0 - p[:, 0]).sum()
 
-        if self.layout == "two_pages_per_row":
-            return _count(self.logits_l) + _count(self.logits_r)
-        return _count(self.logits_p)
+        return sum(_count(logits) for logits in self.slice_logits)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if self.identity_mode:
@@ -215,53 +251,54 @@ class PTEGateLinear(nn.Module):
         x2d = x.reshape(-1, self.in_features)
         N = x2d.shape[0]
 
-        if self.layout == "two_pages_per_row":
-            x_l = x2d[:, :BF16_PER_PAGE]
-            x_r = x2d[:, BF16_PER_PAGE:]
-            w_l = self.weight[:, :BF16_PER_PAGE]
-            w_r = self.weight[:, BF16_PER_PAGE:]
-            h_l = F.linear(x_l, w_l)  # [N, R]
-            h_r = F.linear(x_r, w_r)  # [N, R]
-
-            pl = self._routing_matrix(self.logits_l, None if self.pruned_targets is None else self.pruned_targets[0])
-            pr = self._routing_matrix(self.logits_r, None if self.pruned_targets is None else self.pruned_targets[1])
-
-            hl_g = h_l[:, self.idx_l]  # [N, num_groups, G]
-            hr_g = h_r[:, self.idx_r]
-            hl_out = torch.einsum("ngj,gkj->ngk", hl_g, pl).reshape(N, self.out_features)[:, self.inv_l]
-            hr_out = torch.einsum("ngj,gkj->ngk", hr_g, pr).reshape(N, self.out_features)[:, self.inv_r]
-            out = hl_out + hr_out
+        if self.layout == "k_pages_per_row":
+            elems_per_page = PAGE_BYTES // self.weight.element_size()
+            out: Optional[torch.Tensor] = None
+            for s in range(self.num_slices):
+                c0 = s * elems_per_page
+                c1 = c0 + elems_per_page
+                h_s = F.linear(x2d[:, c0:c1], self.weight[:, c0:c1])  # [N, out_features]
+                idx_s = getattr(self, f"idx_{s}")
+                inv_s = getattr(self, f"inv_{s}")
+                pruned_s = None if self.pruned_targets is None else self.pruned_targets[s]
+                p_s = self._routing_matrix(self.slice_logits[s], pruned_s)
+                h_g = h_s[:, idx_s]  # [N, num_groups, G]
+                h_out = torch.einsum("ngj,gkj->ngk", h_g, p_s).reshape(N, self.out_features)[:, inv_s]
+                out = h_out if out is None else (out + h_out)
             return out.reshape(*orig_shape, self.out_features)
         else:
             h = F.linear(x2d, self.weight)  # [N, out_features]
             h_pages = h.view(N, self.pages_per_layer, self.rows_per_page)
-            pp = self._routing_matrix(self.logits_p, None if self.pruned_targets is None else self.pruned_targets[0])
-            hg = h_pages[:, self.idx_p, :]  # [N, num_groups, G, rows_per_page]
+            pruned_0 = None if self.pruned_targets is None else self.pruned_targets[0]
+            pp = self._routing_matrix(self.slice_logits[0], pruned_0)
+            idx_0 = getattr(self, "idx_0")
+            inv_0 = getattr(self, "inv_0")
+            hg = h_pages[:, idx_0, :]  # [N, num_groups, G, rows_per_page]
             h_out = torch.einsum("ngjr,gkj->ngkr", hg, pp).reshape(N, self.pages_per_layer, self.rows_per_page)
-            h_out = h_out[:, self.inv_p, :].reshape(N, self.out_features)
+            h_out = h_out[:, inv_0, :].reshape(N, self.out_features)
             return h_out.reshape(*orig_shape, self.out_features)
 
     @torch.no_grad()
     def count_hard_edits(self) -> int:
         """Fast GPU-only count of active non-identity hard edits (zero CPU loops)."""
         G = self.group_size
+
         def _cnt(logits: torch.Tensor) -> int:
             if self.mode == "remap":
                 am = logits.argmax(dim=-1)
                 ref = torch.arange(G, device=logits.device).unsqueeze(0)
                 return int((am != ref).sum().item())
             return int((logits.argmax(dim=-1) > 0).sum().item())
-        if self.layout == "two_pages_per_row":
-            return _cnt(self.logits_l) + _cnt(self.logits_r)
-        return _cnt(self.logits_p)
+
+        return sum(_cnt(logits) for logits in self.slice_logits)
 
     @torch.no_grad()
     def extract_candidates(self) -> List[Tuple]:
-        """Vectorized extraction of all active non-identity edits (single GPU->CPU copy)."""
+        """Vectorized extraction of all active non-identity edits (single GPU->CPU copy per slice)."""
         edits = []
         G = self.group_size
 
-        def _scan(logits: torch.Tensor, idx: torch.Tensor, half_id: int, page_stride: int, page_offset: int):
+        def _scan(logits: torch.Tensor, idx: torch.Tensor, slice_id: int, page_stride: int, page_offset: int):
             l_cpu = logits.detach().float().cpu()
             idx_cpu = idx.detach().cpu()
             if self.mode == "remap":
@@ -274,7 +311,7 @@ class PTEGateLinear(nn.Module):
                     margin = float((l_cpu[g, dst_s, src_s] - l_cpu[g, dst_s, dst_s]).item())
                     dst_page = int(idx_cpu[g, dst_s].item()) * page_stride + page_offset
                     src_page = int(idx_cpu[g, src_s].item()) * page_stride + page_offset
-                    edits.append((margin, self.layer_idx, half_id, g, dst_s, src_s, dst_page, src_page))
+                    edits.append((margin, self.layer_idx, slice_id, g, dst_s, src_s, dst_page, src_page, self.proj_path))
             else:
                 am = l_cpu.argmax(dim=-1)
                 nz = (am > 0).nonzero(as_tuple=False).squeeze(-1).tolist()
@@ -286,13 +323,11 @@ class PTEGateLinear(nn.Module):
                     margin = float((l_cpu[g, opt] - l_cpu[g, 0]).item())
                     page_a = int(idx_cpu[g, u].item()) * page_stride + page_offset
                     page_b = int(idx_cpu[g, v].item()) * page_stride + page_offset
-                    edits.append((margin, self.layer_idx, half_id, g, u, v, page_a, page_b))
+                    edits.append((margin, self.layer_idx, slice_id, g, u, v, page_a, page_b, self.proj_path))
 
-        if self.layout == "two_pages_per_row":
-            _scan(self.logits_l, self.idx_l, 0, 2, 0)
-            _scan(self.logits_r, self.idx_r, 1, 2, 1)
-        else:
-            _scan(self.logits_p, self.idx_p, 0, 1, 0)
+        stride = self.num_slices if self.layout == "k_pages_per_row" else 1
+        for s in range(self.num_slices):
+            _scan(self.slice_logits[s], getattr(self, f"idx_{s}"), s, stride, s if stride > 1 else 0)
         return edits
 
     @torch.no_grad()
@@ -300,38 +335,28 @@ class PTEGateLinear(nn.Module):
         """Lock exact hard routing targets from a pruned list of edits for this layer."""
         G = self.group_size
         dev = self.weight.device
-        if self.layout == "two_pages_per_row":
-            ng = self.num_groups_per_half
-            t_l = torch.arange(G, device=dev).unsqueeze(0).expand(ng, G).clone()
-            t_r = torch.arange(G, device=dev).unsqueeze(0).expand(ng, G).clone()
-            for e in kept_edits:
-                _, layer_idx, half_id, g, s0, s1, _, _ = e
-                if layer_idx != self.layer_idx:
-                    continue
-                tgt = t_l if half_id == 0 else t_r
-                if self.mode == "remap":
-                    tgt[g, s0] = s1
-                else:
-                    tgt[g, s0] = s1
-                    tgt[g, s1] = s0
-            self.pruned_targets = [t_l, t_r]
-        else:
-            ng = self.num_groups
-            t_p = torch.arange(G, device=dev).unsqueeze(0).expand(ng, G).clone()
-            for e in kept_edits:
-                _, layer_idx, half_id, g, s0, s1, _, _ = e
-                if layer_idx != self.layer_idx:
-                    continue
-                if self.mode == "remap":
-                    t_p[g, s0] = s1
-                else:
-                    t_p[g, s0] = s1
-                    t_p[g, s1] = s0
-            self.pruned_targets = [t_p]
+        ng = self.num_groups_per_slice
+        targets = [torch.arange(G, device=dev).unsqueeze(0).expand(ng, G).clone() for _ in range(self.num_slices)]
+        for e in kept_edits:
+            _, layer_idx, slice_id, g, s0, s1, _, _ = e[:8]
+            if layer_idx != self.layer_idx:
+                continue
+            if len(e) >= 9 and e[8] != self.proj_path:
+                continue
+            tgt = targets[slice_id]
+            if self.mode == "remap":
+                tgt[g, s0] = s1
+            else:
+                tgt[g, s0] = s1
+                tgt[g, s1] = s0
+        self.pruned_targets = targets
 
     @torch.no_grad()
     def clear_pruned(self):
         self.pruned_targets = None
+
+
+PTELinear = PTEGateLinear
 
 
 def wrap_model_pte(
@@ -342,20 +367,64 @@ def wrap_model_pte(
     strategy: str = "norm_diverse",
     alpha_init: float = 2.0,
     seed: int = 42,
+    proj: str = "mlp.gate_proj",
 ) -> Dict[int, PTEGateLinear]:
-    """Freeze entire model and replace selected layers' mlp.gate_proj with PTEGateLinear."""
+    """Freeze entire model and replace selected layers' target projection with PTEGateLinear."""
     for p in model.parameters():
         p.requires_grad_(False)
+    proj_path = resolve_proj_path(proj)
     wrapped = {}
     for idx in layer_indices:
-        orig = model.model.layers[idx].mlp.gate_proj
-        pte = PTEGateLinear(orig, idx, mode=mode, group_size=group_size, strategy=strategy, alpha_init=alpha_init, seed=seed)
-        model.model.layers[idx].mlp.gate_proj = pte
+        orig = get_layer_linear(model, idx, proj_path)
+        pte = PTEGateLinear(
+            orig,
+            idx,
+            mode=mode,
+            group_size=group_size,
+            strategy=strategy,
+            alpha_init=alpha_init,
+            seed=seed,
+            proj=proj_path,
+        )
+        set_layer_linear(model, idx, proj_path, pte)
         wrapped[idx] = pte
     return wrapped
 
 
-def prune_to_budget(wrapped: Dict[int, PTEGateLinear], max_entries: int) -> List[Tuple]:
+def wrap_model_pte_multi(
+    model,
+    layer_indices: List[int],
+    projs: List[str],
+    mode: str = "remap",
+    group_size: int = 32,
+    strategy: str = "norm_diverse",
+    alpha_init: float = 2.0,
+    seed: int = 42,
+) -> Dict[Tuple[int, str], PTEGateLinear]:
+    """Freeze entire model and wrap multiple target projections across selected layers."""
+    for p in model.parameters():
+        p.requires_grad_(False)
+    proj_paths = [resolve_proj_path(p) for p in projs]
+    wrapped: Dict[Tuple[int, str], PTEGateLinear] = {}
+    for p_ord, proj_path in enumerate(proj_paths):
+        for idx in layer_indices:
+            orig = get_layer_linear(model, idx, proj_path)
+            pte = PTEGateLinear(
+                orig,
+                idx,
+                mode=mode,
+                group_size=group_size,
+                strategy=strategy,
+                alpha_init=alpha_init,
+                seed=seed + p_ord * 10007,
+                proj=proj_path,
+            )
+            set_layer_linear(model, idx, proj_path, pte)
+            wrapped[(idx, proj_path)] = pte
+    return wrapped
+
+
+def prune_to_budget(wrapped: Dict, max_entries: int) -> List[Tuple]:
     """Prune active discrete page edits across all wrapped layers to <= max_entries by confidence margin."""
     all_edits = []
     for pte in wrapped.values():
@@ -369,19 +438,51 @@ def prune_to_budget(wrapped: Dict[int, PTEGateLinear], max_entries: int) -> List
 
 def export_pte_file(
     path: Path,
-    wrapped: Dict[int, PTEGateLinear],
+    wrapped: Dict,
     kept_edits: List[Tuple],
     layer_indices: List[int],
     hidden_size: int,
     intermediate_size: int,
+    proj: Optional[str] = None,
 ) -> Dict:
     """Export binary .pte adapter file (32-byte header + 8 bytes per entry: uint32 global_dst, uint32 global_src).
-    global_page = local_layer_slot * pages_per_layer + local_page_idx.
+    Supports both single-projection and multi-projection wrapped dicts via contiguous page slots.
     """
-    layer_to_slot = {l: i for i, l in enumerate(layer_indices)}
     first_pte = next(iter(wrapped.values()))
-    pages_per_layer = first_pte.pages_per_layer
     mode_int = 0 if first_pte.mode == "remap" else 1
+
+    # Determine canonical ordered list of (layer_idx, proj_path, pte) slots
+    projs_ordered: List[str] = []
+    for pte in wrapped.values():
+        if pte.proj_path not in projs_ordered:
+            projs_ordered.append(pte.proj_path)
+
+    pte_by_key = {(pte.layer_idx, pte.proj_path): pte for pte in wrapped.values()}
+    slots = []
+    slot_page_offset: Dict[Tuple[int, str], int] = {}
+    cur_page = 0
+    for p_path in projs_ordered:
+        for l_idx in layer_indices:
+            pte = pte_by_key[(l_idx, p_path)]
+            slot_page_offset[(l_idx, p_path)] = cur_page
+            n_pages = int(pte.pages_per_layer)
+            slots.append({
+                "layer_idx": int(l_idx),
+                "proj": p_path,
+                "in_features": int(pte.in_features),
+                "out_features": int(pte.out_features),
+                "pages": n_pages,
+                "page_offset": cur_page,
+                "bytes": int(pte.out_features) * int(pte.in_features) * int(pte.weight.element_size()),
+            })
+            cur_page += n_pages
+
+    proj_path = resolve_proj_path(proj) if proj is not None else (
+        projs_ordered[0] if len(projs_ordered) == 1 else ",".join(projs_ordered)
+    )
+    in_features = int(first_pte.in_features)
+    out_features = int(first_pte.out_features)
+    elem_bytes = int(first_pte.weight.element_size())
 
     path.parent.mkdir(parents=True, exist_ok=True)
     header = struct.pack(
@@ -391,16 +492,15 @@ def export_pte_file(
         mode_int,
         PAGE_BYTES,
         len(kept_edits),
-        hidden_size,
-        intermediate_size,
+        in_features,
+        out_features,
     )
     payload = bytearray()
     for e in kept_edits:
-        _, layer_idx, _, _, _, _, local_dst, local_src = e
-        slot = layer_to_slot[layer_idx]
-        g_dst = slot * pages_per_layer + local_dst
-        g_src = slot * pages_per_layer + local_src
-        payload.extend(struct.pack("<II", g_dst, g_src))
+        _, layer_idx, _, _, _, _, local_dst, local_src = e[:8]
+        e_proj = e[8] if len(e) >= 9 else projs_ordered[0]
+        base_pg = slot_page_offset[(layer_idx, e_proj)]
+        payload.extend(struct.pack("<II", base_pg + local_dst, base_pg + local_src))
 
     path.write_bytes(header + bytes(payload))
     meta = {
@@ -408,15 +508,20 @@ def export_pte_file(
         "bytes": len(header) + len(payload),
         "kib": round((len(header) + len(payload)) / 1024.0, 3),
         "mode": first_pte.mode,
+        "proj": proj_path,
+        "projs": projs_ordered,
+        "slots": slots,
+        "total_pages": cur_page,
         "num_entries": len(kept_edits),
         "layer_indices": layer_indices,
-        "pages_per_layer": pages_per_layer,
+        "pages_per_layer": first_pte.pages_per_layer,
+        "pages_per_row": first_pte.pages_per_row,
+        "in_features": in_features,
+        "out_features": out_features,
+        "layer_bytes": out_features * in_features * elem_bytes,
         "hidden_size": hidden_size,
         "intermediate_size": intermediate_size,
     }
     meta_path = path.with_suffix(".pte.json")
     meta_path.write_text(json.dumps(meta, indent=2) + "\n")
     return meta
-
-
-import json

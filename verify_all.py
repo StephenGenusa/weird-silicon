@@ -127,6 +127,14 @@ def main() -> int:
             ))
         else:
             results.append(_skip("02-pte-tuning: pte_mmu_demo.c", "requires Linux x86-64 with AVX2 and gcc"))
+        if _has_module(py, "torch"):
+            results.append(_run(
+                "02-pte-tuning: test_pte_module.py (arbitrary k-pages/row, projections, live MMU)",
+                [py, str(ROOT / "02-pte-tuning" / "test_pte_module.py")],
+                verbose=args.verbose,
+            ))
+        else:
+            results.append(_skip("02-pte-tuning: test_pte_module.py", "torch not installed"))
 
         # 03-lop3-net
         if _has_module(py, "numpy"):
