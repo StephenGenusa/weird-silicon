@@ -73,7 +73,11 @@ def build_group_indices(
     Returns (idx [num_groups, group_size], inv_idx [N]).
     """
     n_pages = weight_pages.shape[0]
-    assert n_pages % group_size == 0, f"n_pages={n_pages} not divisible by group_size={group_size}"
+    if n_pages % group_size != 0:
+        raise ValueError(
+            f"n_pages={n_pages} is not divisible by group_size={group_size} "
+            f"(choose a group_size that divides {n_pages})"
+        )
     num_groups = n_pages // group_size
 
     if strategy == "contiguous":

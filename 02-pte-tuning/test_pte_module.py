@@ -242,7 +242,10 @@ class TestGeneralizedPTEModule(unittest.TestCase):
                 layer_bytes = layout["layer_bytes"]
                 for slot, l in enumerate(layers):
                     mv = PyMemoryView_FromMemory(va + slot * layer_bytes, layer_bytes, 0x100)
-                    w_mmu = torch.frombuffer(mv, dtype=torch.bfloat16).view(out_f, in_f)
+                    import warnings
+                    with warnings.catch_warnings():
+                        warnings.filterwarnings("ignore", message="The given buffer is not writable")
+                        w_mmu = torch.frombuffer(mv, dtype=torch.bfloat16).view(out_f, in_f)
                     y_mmu = sum(
                         F.linear(x[:, s * 2048 : (s + 1) * 2048], w_mmu[:, s * 2048 : (s + 1) * 2048])
                         for s in range(3)
@@ -476,6 +479,149 @@ class TestGeneralizedPTEModule(unittest.TestCase):
                     )
                     y_d_pte = get_layer_linear(m_pte, l, "mlp.down_proj")(x_d)
                     self.assertTrue(torch.equal(y_d_pte, y_d_ref))
+
+    @unittest.skipUnless(platform.system() == "Linux" and shutil.which("gcc"), "requires Linux and gcc")
+    def test_live_mmu_generate_supports_multi_slot_gate_plus_down(self):
+        from live_mmu_generate import (
+            bind_slots_zero_copy,
+            ensure_libpte_mmu,
+            extract_backing_from_model,
+            load_adapter_layout,
+            unbind_slots,
+        )
+        from pte_module import export_pte_file, get_layer_linear, prune_to_budget, wrap_model_pte_multi
+
+        torch.manual_seed(202)
+
+        class _MiniLayer(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.mlp = nn.Module()
+                self.mlp.gate_proj = nn.Linear(2048, 64, bias=False, dtype=torch.bfloat16)  # k=1
+                self.mlp.down_proj = nn.Linear(6144, 64, bias=False, dtype=torch.bfloat16)  # k=3
+
+        class _MiniModel(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.model = nn.Module()
+                self.model.layers = nn.ModuleList([_MiniLayer(), _MiniLayer()])
+
+        m_pte = _MiniModel()
+        m_live = _MiniModel()
+        m_live.load_state_dict(m_pte.state_dict())
+
+        wrapped = wrap_model_pte_multi(
+            m_pte, [0, 1], projs=["gate_proj", "down_proj"], mode="swap", group_size=8, alpha_init=0.05, seed=3
+        )
+        with torch.no_grad():
+            for pte in wrapped.values():
+                for p in pte.parameters():
+                    p.add_(torch.randn_like(p) * 3.0)
+        kept = prune_to_budget(wrapped, max_entries=16)
+        for pte in wrapped.values():
+            pte.hard_eval = True
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            pte_path = tmp_dir / "joint.pte"
+            export_pte_file(pte_path, wrapped, kept, layer_indices=[0, 1], hidden_size=2048, intermediate_size=6144)
+
+            layout = load_adapter_layout(pte_path)
+            self.assertEqual(len(layout["slots"]), 4)
+            expected_bytes = 2 * (64 * 2048 * 2 + 64 * 6144 * 2)
+            self.assertEqual(layout["total_bytes"], expected_bytes)
+
+            backing_path = tmp_dir / "joint_backing.bin"
+            extract_backing_from_model(m_live, layout["slots"], backing_path)
+            self.assertEqual(backing_path.stat().st_size, expected_bytes)
+            sha_before = hashlib.sha256(backing_path.read_bytes()).hexdigest()
+
+            lib_path = ensure_libpte_mmu(tmp_dir / "libpte_mmu.so")
+            lib = ctypes.CDLL(str(lib_path))
+            lib.pte_open_ro.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_size_t)]
+            lib.pte_open_ro.restype = ctypes.c_int
+            lib.pte_mmap_base.argtypes = [ctypes.c_int, ctypes.c_size_t]
+            lib.pte_mmap_base.restype = ctypes.c_void_p
+            lib.pte_reset_base.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_size_t]
+            lib.pte_reset_base.restype = ctypes.c_int
+            lib.pte_apply_file.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_size_t, ctypes.c_char_p]
+            lib.pte_apply_file.restype = ctypes.c_int
+            lib.pte_munmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+            lib.pte_close.argtypes = [ctypes.c_int]
+
+            sz = ctypes.c_size_t(0)
+            fd = lib.pte_open_ro(str(backing_path).encode(), ctypes.byref(sz))
+            self.assertEqual(sz.value, expected_bytes)
+            va = lib.pte_mmap_base(fd, sz.value)
+            keep_mvs = bind_slots_zero_copy(m_live, va, layout["slots"])
+            try:
+                remaps = lib.pte_apply_file(va, fd, sz.value, str(pte_path).encode())
+                self.assertEqual(remaps, 32)  # 16 swap pairs * 2 pages
+
+                x_g = torch.randn(2, 2048, dtype=torch.bfloat16)
+                x_d = torch.randn(2, 6144, dtype=torch.bfloat16)
+                with torch.no_grad():
+                    for l in (0, 1):
+                        self.assertTrue(
+                            torch.equal(
+                                get_layer_linear(m_live, l, "mlp.gate_proj")(x_g),
+                                get_layer_linear(m_pte, l, "mlp.gate_proj")(x_g),
+                            )
+                        )
+                        w_d = get_layer_linear(m_live, l, "mlp.down_proj").weight
+                        y_d_live = sum(
+                            F.linear(x_d[:, s * 2048 : (s + 1) * 2048], w_d[:, s * 2048 : (s + 1) * 2048])
+                            for s in range(3)
+                        )
+                        self.assertTrue(torch.equal(y_d_live, get_layer_linear(m_pte, l, "mlp.down_proj")(x_d)))
+
+                self.assertEqual(lib.pte_reset_base(va, fd, sz.value), 0)
+                self.assertEqual(hashlib.sha256(backing_path.read_bytes()).hexdigest(), sha_before)
+            finally:
+                unbind_slots(m_live, layout["slots"])
+                del keep_mvs
+                lib.pte_munmap(va, sz.value)
+                lib.pte_close(fd)
+
+    def test_minor_non_bugs_validation_and_extract_backing_cli(self):
+        from extract_backing import extract_from_safetensors_dir
+        from pte_module import PTEGateLinear
+
+        # Clean ValueError on non-divisible group_size or non-aligned row_bytes
+        lin_bad_group = nn.Linear(2048, 30, bias=False, dtype=torch.bfloat16)
+        with self.assertRaises(ValueError):
+            PTEGateLinear(lin_bad_group, layer_idx=0, mode="swap", group_size=8)
+
+        lin_frac = nn.Linear(2560, 64, bias=False, dtype=torch.bfloat16)  # 5120 B = 1.25 pages/row
+        with self.assertRaises(ValueError) as ctx:
+            PTEGateLinear(lin_frac, layer_idx=0, mode="swap", group_size=8)
+        self.assertIn("4096", str(ctx.exception))
+
+        # Generalized extract_backing works on any safetensors model directory + multi-slot .pte.json
+        from safetensors.torch import save_file
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            model_dir = tmp_dir / "mini_model"
+            model_dir.mkdir()
+            w_g = torch.randn(64, 2048, dtype=torch.bfloat16)
+            w_d = torch.randn(64, 6144, dtype=torch.bfloat16)
+            save_file(
+                {
+                    "model.layers.0.mlp.gate_proj.weight": w_g,
+                    "model.layers.0.mlp.down_proj.weight": w_d,
+                },
+                str(model_dir / "model.safetensors"),
+            )
+            slots = [
+                {"layer_idx": 0, "proj": "mlp.gate_proj", "in_features": 2048, "out_features": 64, "pages": 64, "page_offset": 0, "bytes": 64 * 2048 * 2},
+                {"layer_idx": 0, "proj": "mlp.down_proj", "in_features": 6144, "out_features": 64, "pages": 192, "page_offset": 64, "bytes": 64 * 6144 * 2},
+            ]
+            out_bin = tmp_dir / "out.bin"
+            meta = extract_from_safetensors_dir(model_dir, slots, out_bin)
+            self.assertEqual(out_bin.stat().st_size, (64 * 2048 + 64 * 6144) * 2)
+            self.assertEqual(meta["total_bytes"], out_bin.stat().st_size)
+            self.assertEqual(len(meta["slots"]), 2)
 
 
 if __name__ == "__main__":

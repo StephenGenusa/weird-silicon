@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end live LLM text generation on Linux where adapted linear layers
-are backed ZERO-COPY by a single read-only Linux mmap(PROT_READ, MAP_SHARED) virtual address space,
+(single or multi-projection, e.g. gate_proj + down_proj) are backed ZERO-COPY
+by a single read-only Linux mmap(PROT_READ, MAP_SHARED) virtual address space,
 and Base / Adapter A / Adapter B are switched purely via Linux MMU mmap(MAP_FIXED | MAP_SHARED)!
 """
 from __future__ import annotations
@@ -11,13 +12,14 @@ import hashlib
 import json
 import subprocess
 import time
+import warnings
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from pte_module import get_layer_linear, resolve_proj_path
+from pte_module import PAGE_BYTES, get_layer_linear, resolve_proj_path
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -38,21 +40,62 @@ def ensure_libpte_mmu(so_path: Optional[Path] = None) -> Path:
 
 
 def load_adapter_layout(pte_path: Path) -> Dict:
-    """Load layer indices, projection path, and tensor geometry from <adapter>.pte.json."""
+    """Load canonical slot layout and tensor geometry from <adapter>.pte.json.
+
+    Supports both multi-projection ('slots') and legacy single-projection .pte.json files.
+    """
     pte_path = Path(pte_path)
     meta_path = pte_path.with_suffix(".pte.json")
     meta = json.loads(meta_path.read_text())
-    proj = resolve_proj_path(meta.get("proj", "mlp.gate_proj"))
-    in_features = int(meta.get("in_features", meta["hidden_size"]))
-    out_features = int(meta.get("out_features", meta["intermediate_size"]))
-    layer_bytes = int(meta.get("layer_bytes", out_features * in_features * 2))
+    layer_indices = [int(x) for x in meta["layer_indices"]]
+    if "slots" in meta:
+        slots = [
+            {
+                "layer_idx": int(sl["layer_idx"]),
+                "proj": resolve_proj_path(sl["proj"]),
+                "in_features": int(sl["in_features"]),
+                "out_features": int(sl["out_features"]),
+                "pages": int(sl["pages"]),
+                "page_offset": int(sl["page_offset"]),
+                "bytes": int(sl["bytes"]),
+            }
+            for sl in meta["slots"]
+        ]
+        proj = meta.get("proj", ",".join(dict.fromkeys(sl["proj"] for sl in slots)))
+        in_features = slots[0]["in_features"]
+        out_features = slots[0]["out_features"]
+        pages_per_layer = slots[0]["pages"]
+        layer_bytes = slots[0]["bytes"]
+    else:
+        proj = resolve_proj_path(meta.get("proj", "mlp.gate_proj"))
+        in_features = int(meta.get("in_features", meta["hidden_size"]))
+        out_features = int(meta.get("out_features", meta["intermediate_size"]))
+        pages_per_layer = int(meta["pages_per_layer"])
+        layer_bytes = int(meta.get("layer_bytes", out_features * in_features * 2))
+        slots = [
+            {
+                "layer_idx": l_idx,
+                "proj": proj,
+                "in_features": in_features,
+                "out_features": out_features,
+                "pages": pages_per_layer,
+                "page_offset": i * pages_per_layer,
+                "bytes": layer_bytes,
+            }
+            for i, l_idx in enumerate(layer_indices)
+        ]
+
+    total_bytes = sum(sl["bytes"] for sl in slots)
     return {
         "proj": proj,
-        "layer_indices": [int(x) for x in meta["layer_indices"]],
+        "projs": list(dict.fromkeys(sl["proj"] for sl in slots)),
+        "layer_indices": layer_indices,
         "in_features": in_features,
         "out_features": out_features,
-        "pages_per_layer": int(meta["pages_per_layer"]),
+        "pages_per_layer": pages_per_layer,
         "layer_bytes": layer_bytes,
+        "slots": slots,
+        "total_bytes": total_bytes,
     }
 
 
@@ -76,18 +119,54 @@ def read_smaps_summary() -> dict:
     return out
 
 
-def extract_backing_from_model(model, layers, proj: str, out_path: Path) -> None:
-    """Write contiguous 4-KiB-aligned raw BF16 weight bytes for the selected layers to read-only backing file."""
+def extract_backing_from_model(model, slots: List[Dict], out_path: Path) -> None:
+    """Write contiguous 4-KiB-aligned raw BF16 weight bytes for all adapter slots to a read-only file."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if out_path.exists():
         out_path.chmod(0o644)
     with open(out_path, "wb") as f:
-        for layer_idx in layers:
-            w = get_layer_linear(model, layer_idx, proj).weight.detach().cpu().contiguous()
+        for sl in slots:
+            w = get_layer_linear(model, sl["layer_idx"], sl["proj"]).weight.detach().cpu().contiguous()
             raw = w.view(torch.uint8).numpy().tobytes()
-            assert len(raw) % 4096 == 0, f"Layer {layer_idx} {proj} not 4-KiB aligned ({len(raw)} bytes)"
+            if len(raw) != sl["bytes"] or len(raw) % PAGE_BYTES != 0:
+                raise ValueError(
+                    f"Slot layer={sl['layer_idx']} proj={sl['proj']} byte size {len(raw)} "
+                    f"!= expected {sl['bytes']} (4-KiB aligned)"
+                )
             f.write(raw)
     out_path.chmod(0o444)
+
+
+def bind_slots_zero_copy(model, va: int, slots: List[Dict]) -> List:
+    """Bind every (layer_idx, proj) weight tensor zero-copy to its read-only mmap VA slot."""
+    PyMemoryView_FromMemory = ctypes.pythonapi.PyMemoryView_FromMemory
+    PyMemoryView_FromMemory.argtypes = [ctypes.c_void_p, ctypes.c_ssize_t, ctypes.c_int]
+    PyMemoryView_FromMemory.restype = ctypes.py_object
+    keep_mvs = []
+    for sl in slots:
+        slot_va = va + int(sl["page_offset"]) * PAGE_BYTES
+        mv = PyMemoryView_FromMemory(slot_va, int(sl["bytes"]), 0x100)  # PyBUF_READ
+        keep_mvs.append(mv)
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="The given buffer is not writable")
+            w_view = torch.frombuffer(mv, dtype=torch.bfloat16).view(
+                int(sl["out_features"]), int(sl["in_features"])
+            )
+        assert w_view.data_ptr() == slot_va, "Not zero-copy!"
+        target_lin = get_layer_linear(model, int(sl["layer_idx"]), sl["proj"])
+        assert torch.equal(target_lin.weight.data, w_view), (
+            f"Mismatch on layer {sl['layer_idx']} {sl['proj']}!"
+        )
+        target_lin.weight = torch.nn.Parameter(w_view, requires_grad=False)
+    return keep_mvs
+
+
+def unbind_slots(model, slots: List[Dict]) -> None:
+    """Release zero-copy tensor views before munmap."""
+    for sl in slots:
+        get_layer_linear(model, int(sl["layer_idx"]), sl["proj"]).weight = torch.nn.Parameter(
+            torch.empty(0), requires_grad=False
+        )
 
 
 def main():
@@ -104,14 +183,13 @@ def main():
     args = ap.parse_args()
 
     layout = load_adapter_layout(Path(args.adapter_a))
+    slots = layout["slots"]
+    total_bytes = layout["total_bytes"]
     layers = layout["layer_indices"]
     proj = layout["proj"]
-    in_features = layout["in_features"]
-    out_features = layout["out_features"]
-    layer_bytes = layout["layer_bytes"]
 
     torch.set_num_threads(args.threads)
-    print(f"Loading {args.model_path} BF16 on CPU (proj={proj}, layers={layers})...", flush=True)
+    print(f"Loading {args.model_path} BF16 on CPU (proj={proj}, slots={len(slots)}, layers={layers})...", flush=True)
     t0 = time.time()
     tokenizer = AutoTokenizer.from_pretrained(args.model_path, local_files_only=args.local_files_only)
     model = AutoModelForCausalLM.from_pretrained(
@@ -124,8 +202,8 @@ def main():
 
     backing_path = Path(args.backing)
     if args.auto_extract and not backing_path.exists():
-        print(f"Extracting read-only backing file -> {backing_path}", flush=True)
-        extract_backing_from_model(model, layers, proj, backing_path)
+        print(f"Extracting read-only backing file ({total_bytes:,} B) -> {backing_path}", flush=True)
+        extract_backing_from_model(model, slots, backing_path)
 
     sha_before = file_sha256(backing_path)
     print(f"Backing file SHA-256 before: {sha_before}", flush=True)
@@ -145,26 +223,14 @@ def main():
 
     sz = ctypes.c_size_t(0)
     fd = lib.pte_open_ro(str(backing_path).encode(), ctypes.byref(sz))
-    assert fd >= 0 and sz.value == len(layers) * layer_bytes, (
-        f"Backing file size {sz.value} != expected {len(layers) * layer_bytes}"
+    assert fd >= 0 and sz.value == total_bytes, (
+        f"Backing file size {sz.value} != expected {total_bytes}"
     )
     va = lib.pte_mmap_base(fd, sz.value)
     assert va is not None
 
-    PyMemoryView_FromMemory = ctypes.pythonapi.PyMemoryView_FromMemory
-    PyMemoryView_FromMemory.argtypes = [ctypes.c_void_p, ctypes.c_ssize_t, ctypes.c_int]
-    PyMemoryView_FromMemory.restype = ctypes.py_object
-    keep_mvs = []
-    for slot, layer_idx in enumerate(layers):
-        layer_va = va + slot * layer_bytes
-        mv = PyMemoryView_FromMemory(layer_va, layer_bytes, 0x100)  # PyBUF_READ
-        keep_mvs.append(mv)
-        w_view = torch.frombuffer(mv, dtype=torch.bfloat16).view(out_features, in_features)
-        assert w_view.data_ptr() == layer_va, "Not zero-copy!"
-        target_lin = get_layer_linear(model, layer_idx, proj)
-        assert torch.equal(target_lin.weight.data, w_view), f"Mismatch on layer {layer_idx} {proj}!"
-        target_lin.weight = torch.nn.Parameter(w_view, requires_grad=False)
-    print(f"All {len(layers)} {proj} layers bound ZERO-COPY to Linux read-only mmap VA!", flush=True)
+    keep_mvs = bind_slots_zero_copy(model, va, slots)
+    print(f"All {len(slots)} slots ({proj}) bound ZERO-COPY to Linux read-only mmap VA!", flush=True)
 
     prompts = [
         {
@@ -203,76 +269,77 @@ def main():
             print(f"[{tag} | {item['id']}] {txt[:200]}", flush=True)
         return outputs, first_logits
 
-    out_base, logits_base = run_gen("BASE")
+    try:
+        out_base, logits_base = run_gen("BASE")
 
-    t_sw = time.perf_counter()
-    remaps_a = lib.pte_apply_file(va, fd, sz.value, args.adapter_a.encode())
-    ms_a = (time.perf_counter() - t_sw) * 1000.0
-    assert remaps_a > 0
-    print(f"Attached Adapter A via Linux MMU ({remaps_a} 4-KiB page remaps) in {ms_a:.3f} ms", flush=True)
-    out_a, logits_a = run_gen("ADAPTER_A")
+        t_sw = time.perf_counter()
+        remaps_a = lib.pte_apply_file(va, fd, sz.value, args.adapter_a.encode())
+        ms_a = (time.perf_counter() - t_sw) * 1000.0
+        assert remaps_a > 0
+        print(f"Attached Adapter A via Linux MMU ({remaps_a} 4-KiB page remaps) in {ms_a:.3f} ms", flush=True)
+        out_a, logits_a = run_gen("ADAPTER_A")
 
-    t_sw = time.perf_counter()
-    remaps_b = lib.pte_apply_file(va, fd, sz.value, args.adapter_b.encode())
-    ms_b = (time.perf_counter() - t_sw) * 1000.0
-    assert remaps_b > 0
-    print(f"Hot-switched to Adapter B via Linux MMU ({remaps_b} 4-KiB page remaps) in {ms_b:.3f} ms", flush=True)
-    out_b, logits_b = run_gen("ADAPTER_B")
+        t_sw = time.perf_counter()
+        remaps_b = lib.pte_apply_file(va, fd, sz.value, args.adapter_b.encode())
+        ms_b = (time.perf_counter() - t_sw) * 1000.0
+        assert remaps_b > 0
+        print(f"Hot-switched to Adapter B via Linux MMU ({remaps_b} 4-KiB page remaps) in {ms_b:.3f} ms", flush=True)
+        out_b, logits_b = run_gen("ADAPTER_B")
 
-    t_sw = time.perf_counter()
-    rc = lib.pte_reset_base(va, fd, sz.value)
-    ms_reset = (time.perf_counter() - t_sw) * 1000.0
-    assert rc == 0
-    p0 = tokenizer.encode(prompts[0]["prompt"], add_special_tokens=False)
-    with torch.no_grad():
-        logits_restored = model(input_ids=torch.tensor([p0]), use_cache=False).logits[0, -1, :].float()
-    max_restore_diff = float((logits_base - logits_restored).abs().max().item())
-    diff_a_vs_base = float((logits_base - logits_a).abs().max().item())
-    diff_b_vs_base = float((logits_base - logits_b).abs().max().item())
-    print(
-        f"Restored Base in {ms_reset:.3f} ms | max_abs_diff(Base, Restored) = {max_restore_diff} | "
-        f"max_diff(A,Base)={diff_a_vs_base:.4f} | max_diff(B,Base)={diff_b_vs_base:.4f}",
-        flush=True,
-    )
-    assert max_restore_diff == 0.0, "Restored Base logits did not match bitwise!"
+        t_sw = time.perf_counter()
+        rc = lib.pte_reset_base(va, fd, sz.value)
+        ms_reset = (time.perf_counter() - t_sw) * 1000.0
+        assert rc == 0
+        p0 = tokenizer.encode(prompts[0]["prompt"], add_special_tokens=False)
+        with torch.no_grad():
+            logits_restored = model(input_ids=torch.tensor([p0]), use_cache=False).logits[0, -1, :].float()
+        max_restore_diff = float((logits_base - logits_restored).abs().max().item())
+        diff_a_vs_base = float((logits_base - logits_a).abs().max().item())
+        diff_b_vs_base = float((logits_base - logits_b).abs().max().item())
+        print(
+            f"Restored Base in {ms_reset:.3f} ms | max_abs_diff(Base, Restored) = {max_restore_diff} | "
+            f"max_diff(A,Base)={diff_a_vs_base:.4f} | max_diff(B,Base)={diff_b_vs_base:.4f}",
+            flush=True,
+        )
+        assert max_restore_diff == 0.0, "Restored Base logits did not match bitwise!"
 
-    smaps = read_smaps_summary()
-    sha_after = file_sha256(backing_path)
-    assert sha_before == sha_after, "Backing file SHA-256 changed!"
+        smaps = read_smaps_summary()
+        sha_after = file_sha256(backing_path)
+        assert sha_before == sha_after, "Backing file SHA-256 changed!"
 
-    res = {
-        "model_path": args.model_path,
-        "proj": proj,
-        "backing_file": str(backing_path),
-        "backing_bytes": sz.value,
-        "sha256_before": sha_before,
-        "sha256_after": sha_after,
-        "sha256_unchanged": (sha_before == sha_after),
-        "layers_mmu_mapped": layers,
-        "adapter_a": {"path": args.adapter_a, "mmu_page_remaps": remaps_a, "attach_ms": round(ms_a, 3)},
-        "adapter_b": {"path": args.adapter_b, "mmu_page_remaps": remaps_b, "hot_switch_ms": round(ms_b, 3)},
-        "restore_base_ms": round(ms_reset, 3),
-        "logit_verification": {
-            "max_abs_diff_base_vs_restored": max_restore_diff,
-            "max_abs_diff_adapter_a_vs_base": round(diff_a_vs_base, 5),
-            "max_abs_diff_adapter_b_vs_base": round(diff_b_vs_base, 5),
-        },
-        "smaps_rollup_kb": smaps,
-        "prompts": prompts,
-        "generations": {
-            "base": out_base,
-            "adapter_a": out_a,
-            "adapter_b": out_b,
-        },
-    }
-    Path(args.out_json).write_text(json.dumps(res, indent=2) + "\n")
-    print(f"Saved live MMU generation proof to {args.out_json}", flush=True)
-
-    for layer_idx in layers:
-        get_layer_linear(model, layer_idx, proj).weight = torch.nn.Parameter(torch.empty(0), requires_grad=False)
-    del keep_mvs
-    lib.pte_munmap(va, sz.value)
-    lib.pte_close(fd)
+        res = {
+            "model_path": args.model_path,
+            "proj": proj,
+            "slots": slots,
+            "backing_file": str(backing_path),
+            "backing_bytes": sz.value,
+            "sha256_before": sha_before,
+            "sha256_after": sha_after,
+            "sha256_unchanged": (sha_before == sha_after),
+            "layers_mmu_mapped": layers,
+            "adapter_a": {"path": args.adapter_a, "mmu_page_remaps": remaps_a, "attach_ms": round(ms_a, 3)},
+            "adapter_b": {"path": args.adapter_b, "mmu_page_remaps": remaps_b, "hot_switch_ms": round(ms_b, 3)},
+            "restore_base_ms": round(ms_reset, 3),
+            "logit_verification": {
+                "max_abs_diff_base_vs_restored": max_restore_diff,
+                "max_abs_diff_adapter_a_vs_base": round(diff_a_vs_base, 5),
+                "max_abs_diff_adapter_b_vs_base": round(diff_b_vs_base, 5),
+            },
+            "smaps_rollup_kb": smaps,
+            "prompts": prompts,
+            "generations": {
+                "base": out_base,
+                "adapter_a": out_a,
+                "adapter_b": out_b,
+            },
+        }
+        Path(args.out_json).write_text(json.dumps(res, indent=2) + "\n")
+        print(f"Saved live MMU generation proof to {args.out_json}", flush=True)
+    finally:
+        unbind_slots(model, slots)
+        del keep_mvs
+        lib.pte_munmap(va, sz.value)
+        lib.pte_close(fd)
 
 
 if __name__ == "__main__":
