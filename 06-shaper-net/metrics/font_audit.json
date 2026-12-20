@@ -1,0 +1,164 @@
+{
+ "fonts": [
+  {
+   "file": "ShaperNet.otf",
+   "bytes": 1328164,
+   "kib": 1297.0,
+   "sha256": "8074cb12930e855c1190ff37b7161f2fe0bb6d07f73ea088a249b892a4ea181b",
+   "sfnt_version": "OTTO",
+   "tables": {
+    "CFF ": 18060,
+    "COLR": 56,
+    "CPAL": 30,
+    "GDEF": 28,
+    "GSUB": 1304864,
+    "OS/2": 96,
+    "cmap": 554,
+    "head": 54,
+    "hhea": 36,
+    "hmtx": 3496,
+    "maxp": 6,
+    "name": 624,
+    "post": 32
+   },
+   "gsub_bytes": 1304864,
+   "glyph_count": 878,
+   "cmap_code_points": 283,
+   "gsub_lookup_count": 779,
+   "gsub_subtable_count": 820,
+   "gsub_subtables_by_type": {
+    "ChainContext": 47,
+    "Ligature": 1,
+    "Single": 771,
+    "Multiple": 1
+   },
+   "gsub_contextual_rules": 86081,
+   "gsub_lookup_flags": {
+    "0": 776,
+    "2": 3
+   },
+   "gsub_features": [
+    {
+     "tag": "ccmp",
+     "lookups": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "gsub_scripts": [
+    "DFLT",
+    "latn"
+   ],
+   "only_standard_tables": true,
+   "forbidden_tables_present": [],
+   "has_svg_table": false,
+   "has_wasm_table": false,
+   "reverse_chain_lookups": 0,
+   "byte_scan": {
+    "<script": false,
+    "javascript": false,
+    "\u0000asm": false,
+    "<svg": false,
+    "eval(": false
+   },
+   "opentype_sanitizer": {
+    "passed": true,
+    "message": "File sanitized successfully!",
+    "version": "9.2.0"
+   },
+   "structurally_clean": true
+  },
+  {
+   "file": "ShaperNet-RandomControl.otf",
+   "bytes": 2167380,
+   "kib": 2116.6,
+   "sha256": "d5c6d9b459bfdf9dd98db7acd9980352f020a7987b03e44036f4057d722ed712",
+   "sfnt_version": "OTTO",
+   "tables": {
+    "CFF ": 18088,
+    "COLR": 56,
+    "CPAL": 30,
+    "GDEF": 28,
+    "GSUB": 2143920,
+    "OS/2": 96,
+    "cmap": 554,
+    "head": 54,
+    "hhea": 36,
+    "hmtx": 3496,
+    "maxp": 6,
+    "name": 753,
+    "post": 32
+   },
+   "gsub_bytes": 2143920,
+   "glyph_count": 878,
+   "cmap_code_points": 283,
+   "gsub_lookup_count": 779,
+   "gsub_subtable_count": 823,
+   "gsub_subtables_by_type": {
+    "ChainContext": 50,
+    "Ligature": 1,
+    "Single": 771,
+    "Multiple": 1
+   },
+   "gsub_contextual_rules": 90525,
+   "gsub_lookup_flags": {
+    "0": 776,
+    "2": 3
+   },
+   "gsub_features": [
+    {
+     "tag": "ccmp",
+     "lookups": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "gsub_scripts": [
+    "DFLT",
+    "latn"
+   ],
+   "only_standard_tables": true,
+   "forbidden_tables_present": [],
+   "has_svg_table": false,
+   "has_wasm_table": false,
+   "reverse_chain_lookups": 0,
+   "byte_scan": {
+    "<script": false,
+    "javascript": false,
+    "\u0000asm": false,
+    "<svg": false,
+    "eval(": false
+   },
+   "opentype_sanitizer": {
+    "passed": true,
+    "message": "File sanitized successfully!",
+    "version": "9.2.0"
+   },
+   "structurally_clean": true
+  }
+ ],
+ "html": {
+  "file": "../demo/index.html",
+  "bytes": 4049,
+  "script_tags": 0,
+  "inline_event_handlers": 0,
+  "javascript_urls": 0,
+  "external_resources": [],
+  "wasm_mentions_in_markup": 1,
+  "embedded_objects": 0,
+  "javascript_bytes": 0,
+  "zero_js": true
+ }
+}

@@ -1,0 +1,196 @@
+{
+ "data": {
+  "train": 67347,
+  "dev": 872,
+  "test": 1821,
+  "train_removed_exact_duplicates_of_heldout": 2,
+  "dev_test_overlap": 0
+ },
+ "shapernet_trained": {
+  "train": 0.9391064189941646,
+  "dev": 0.8635321100917431,
+  "test": 0.8583196046128501
+ },
+ "vocabulary": {
+  "words": 16000,
+  "word_channels": 2,
+  "word_classes_per_channel": [
+   256,
+   256
+  ],
+  "word_classes_used_per_channel": [
+   136,
+   133
+  ],
+  "distinct_word_class_tuples": 2203,
+  "token_oov_rate": {
+   "dev": 0.04883581292948162,
+   "test": 0.047529685831688616
+  },
+  "type_oov_rate_test": 0.20098465102809152
+ },
+ "state_machine": {
+  "heads": [
+   {
+    "name": "A",
+    "states": 128,
+    "reads": "W0",
+    "table_entries": 32896
+   },
+   {
+    "name": "B",
+    "states": 128,
+    "reads": "W1",
+    "table_entries": 32896
+   }
+  ],
+  "readout_inputs": [
+   "A",
+   "B"
+  ],
+  "joint_state_space": 16384,
+  "reachable_states": {
+   "A": 128,
+   "B": 128
+  }
+ },
+ "order_ablation_test": {
+  "accuracy_original_order": 0.8583196046128501,
+  "accuracy_shuffled_words_mean_of_5": 0.8162548050521693,
+  "accuracy_shuffled_words_runs": [
+   0.8248215266337178,
+   0.8220757825370676,
+   0.8023064250411862,
+   0.8127402526084568,
+   0.8193300384404174
+  ],
+  "final_state_changes_when_shuffled_pct": 95.71663920922569,
+  "label_changes_when_shuffled_pct": 10.159253157605711
+ },
+ "controls_same_shape": {
+  "untrained_random_tables": {
+   "test_mean": 0.49170785282811647,
+   "test_min": 0.47611202635914335,
+   "test_max": 0.500274574409665,
+   "dev_mean": 0.4905963302752293,
+   "seeds": 5
+  },
+  "random_tables_trained_readout": {
+   "test_mean": 0.5056562328390994,
+   "test_min": 0.4876441515650741,
+   "test_max": 0.5178473366282262,
+   "dev_mean": 0.49839449541284403,
+   "seeds": 5
+  },
+  "trained_word_classes_random_transitions_trained_readout": {
+   "test_mean": 0.5079626578802856,
+   "test_min": 0.4975288303130148,
+   "test_max": 0.5238879736408567,
+   "dev_mean": 0.5128440366972477,
+   "seeds": 5
+  },
+  "random_word_classes_trained_transitions_trained_readout": {
+   "test_mean": 0.5186161449752883,
+   "test_min": 0.514003294892916,
+   "test_max": 0.527732015376167,
+   "dev_mean": 0.5137614678899083,
+   "seeds": 5
+  }
+ },
+ "teacher": {
+  "teacher": "textattack/roberta-base-SST-2",
+  "teacher_dev_acc": 0.9426605504587156,
+  "pool": 1142804,
+  "train": 67347
+ },
+ "baselines": {
+  "majority_class": {
+   "dev": 0.5091743119266054,
+   "test": 0.49917627677100496
+  },
+  "handwritten_keyword_fsm": {
+   "dev": 0.588302752293578,
+   "test": 0.5908841295991214
+  },
+  "handwritten_keyword_fsm_with_negation": {
+   "dev": 0.5963302752293578,
+   "test": 0.5958264689730917
+  },
+  "_lexicon_size": {
+   "positive": 64,
+   "negative": 65,
+   "negators": 23
+  },
+  "unigram_naive_bayes": {
+   "dev": 0.805045871559633,
+   "test": 0.8248215266337178,
+   "features": 14099
+  },
+  "unigram_logreg": {
+   "dev": 0.8165137614678899,
+   "test": 0.8176825919824272,
+   "features": 14099
+  },
+  "bigram_logreg": {
+   "dev": 0.8279816513761468,
+   "test": 0.829763866007688,
+   "features": 81731
+  },
+  "unigram_logreg_font_vocab": {
+   "dev": 0.8153669724770642,
+   "test": 0.8193300384404174,
+   "features": 16000
+  },
+  "unigram_logreg_plus_teacher_data": {
+   "dev": 0.8428899082568807,
+   "test": 0.8456891817682592,
+   "features": 85172,
+   "extra_sentences": 1142804
+  }
+ },
+ "test_confidence": {
+  "n": 1821,
+  "correct": 1563,
+  "accuracy_wilson95": [
+   0.841547403119944,
+   0.8735831594450479
+  ],
+  "mcnemar_vs": {
+   "handwritten_keyword_fsm": {
+    "ours_only_correct": 603,
+    "other_only_correct": 116,
+    "p_value": 3.459406840632775e-80
+   },
+   "handwritten_keyword_fsm_with_negation": {
+    "ours_only_correct": 595,
+    "other_only_correct": 117,
+    "p_value": 6.579844226446756e-78
+   },
+   "unigram_naive_bayes": {
+    "ours_only_correct": 175,
+    "other_only_correct": 114,
+    "p_value": 0.0003982270779613382
+   },
+   "unigram_logreg": {
+    "ours_only_correct": 159,
+    "other_only_correct": 85,
+    "p_value": 2.5048285005806802e-06
+   },
+   "bigram_logreg": {
+    "ours_only_correct": 160,
+    "other_only_correct": 108,
+    "p_value": 0.0017849283466971832
+   },
+   "unigram_logreg_font_vocab": {
+    "ours_only_correct": 157,
+    "other_only_correct": 86,
+    "p_value": 6.156603505226206e-06
+   },
+   "unigram_logreg_plus_teacher_data": {
+    "ours_only_correct": 109,
+    "other_only_correct": 86,
+    "p_value": 0.11492185091455365
+   }
+  }
+ }
+}

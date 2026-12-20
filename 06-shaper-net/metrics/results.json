@@ -1,0 +1,917 @@
+{
+ "project": "SHAPER-NET (weird-silicon #10)",
+ "verdict": "PASS",
+ "gates": {
+  "G1_heldout_accuracy_at_least_0.75": true,
+  "G1b_heldout_accuracy_at_least_0.80": true,
+  "G2_beats_every_trivial_baseline_on_test": true,
+  "G3_harfbuzz_exact_on_entire_test_set": true,
+  "G4_coretext_exact_on_entire_test_set": true,
+  "G5_valid_opentype_under_5MB": true,
+  "G6_zero_js_wasm_svg": true,
+  "G7_untrained_control_font_at_chance": true,
+  "G9_browser_and_textview_renders_show_reference_badges": true,
+  "G8_control_font_same_shape": true
+ },
+ "headline": {
+  "task": "binary sentiment of unseen sentences (SST-2), verdict drawn by the font after '=>'",
+  "heldout_test_sentences": 1821,
+  "test_accuracy_measured_in_harfbuzz": 0.8583196046128501,
+  "test_accuracy_measured_in_coretext": 0.8583196046128501,
+  "test_accuracy_reference_python": 0.8583196046128501,
+  "test_accuracy_wilson95": [
+   0.841547403119944,
+   0.8735831594450479
+  ],
+  "dev_accuracy": 0.8635321100917431,
+  "trivial_baselines_test": {
+   "majority_class": 0.49917627677100496,
+   "handwritten_keyword_fsm": 0.5908841295991214,
+   "handwritten_keyword_fsm_with_negation": 0.5958264689730917,
+   "unigram_naive_bayes": 0.8248215266337178,
+   "unigram_logreg": 0.8176825919824272
+  },
+  "stronger_references_test": {
+   "bigram_logreg": 0.829763866007688,
+   "unigram_logreg_font_vocab": 0.8193300384404174,
+   "unigram_logreg_plus_teacher_data": 0.8456891817682592
+  },
+  "untrained_control_font_test_accuracy_in_harfbuzz": 0.47611202635914335,
+  "untrained_control_font_test_accuracy_in_coretext": 0.47611202635914335
+ },
+ "parity": {
+  "harfbuzz": {
+   "dev": {
+    "n": 872,
+    "hb_shape_exact": 872,
+    "library_exact": 872,
+    "stress_variants_exact": 4360,
+    "stress_variants_n": 4360
+   },
+   "test": {
+    "n": 1821,
+    "hb_shape_exact": 1821,
+    "library_exact": 1821,
+    "stress_variants_exact": 9105,
+    "stress_variants_n": 9105
+   }
+  },
+  "coretext": {
+   "dev": {
+    "n": 872,
+    "exact": 872,
+    "stress_variants_exact": 4360,
+    "stress_variants_n": 4360,
+    "fonts_used_by_runs": [
+     "ShaperNet-Regular"
+    ]
+   },
+   "test": {
+    "n": 1821,
+    "exact": 1821,
+    "stress_variants_exact": 9105,
+    "stress_variants_n": 9105,
+    "fonts_used_by_runs": [
+     "ShaperNet-Regular"
+    ]
+   }
+  },
+  "hb_shape_version": "hb-shape (HarfBuzz) 15.2.0",
+  "uharfbuzz_harfbuzz_version": "15.0.0",
+  "coretext_os": "Version 27.0.1 (Build 26A434)",
+  "coretext_soft_wrap_probe": {
+   "column_width_pt": 700,
+   "font_size_pt": 32,
+   "paragraphs_wrapped_into_several_lines": 1718,
+   "of_those_identical_to_single_line_shaping": 0,
+   "of_those_same_badge": 941,
+   "single_line_paragraphs_identical": 103,
+   "single_line_paragraphs": 103
+  }
+ },
+ "throughput": {
+  "harfbuzz": {
+   "harfbuzz_lib_inputs_per_s": 8332.36814342701,
+   "harfbuzz_lib_ms_per_input": 0.12001390034462776,
+   "harfbuzz_lib_chars_per_s": 862676.9333074506,
+   "hb_shape_cli_wall_s_incl_startup": 0.4934101668186486,
+   "hb_shape_cli_inputs_per_s_incl_startup": 3690.6414226144293,
+   "avg_chars_per_input": 103.53322350356947
+  },
+  "coretext": {
+   "inputs_per_s": 3185.901648232813,
+   "ms_per_input": 0.31388288478857773
+  },
+  "note": "single thread, font already loaded, input = sentence + ' =>'"
+ },
+ "font": {
+  "file": "ShaperNet.otf",
+  "bytes": 1328164,
+  "kib": 1297.0,
+  "sha256": "8074cb12930e855c1190ff37b7161f2fe0bb6d07f73ea088a249b892a4ea181b",
+  "sfnt_version": "OTTO",
+  "tables": {
+   "CFF ": 18060,
+   "COLR": 56,
+   "CPAL": 30,
+   "GDEF": 28,
+   "GSUB": 1304864,
+   "OS/2": 96,
+   "cmap": 554,
+   "head": 54,
+   "hhea": 36,
+   "hmtx": 3496,
+   "maxp": 6,
+   "name": 624,
+   "post": 32
+  },
+  "gsub_bytes": 1304864,
+  "glyph_count": 878,
+  "gsub_lookup_count": 779,
+  "gsub_subtable_count": 820,
+  "gsub_subtables_by_type": {
+   "ChainContext": 47,
+   "Ligature": 1,
+   "Single": 771,
+   "Multiple": 1
+  },
+  "gsub_contextual_rules": 86081,
+  "gsub_lookup_flags": {
+   "0": 776,
+   "2": 3
+  },
+  "gsub_features": [
+   {
+    "tag": "ccmp",
+    "lookups": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ],
+  "only_standard_tables": true,
+  "opentype_sanitizer": {
+   "passed": true,
+   "message": "File sanitized successfully!",
+   "version": "9.2.0"
+  },
+  "byte_scan": {
+   "<script": false,
+   "javascript": false,
+   "\u0000asm": false,
+   "<svg": false,
+   "eval(": false
+  }
+ },
+ "control_font": {
+  "file": "ShaperNet-RandomControl.otf",
+  "bytes": 2167380,
+  "gsub_bytes": 2143920,
+  "glyph_count": 878,
+  "gsub_lookup_count": 779,
+  "gsub_contextual_rules": 90525,
+  "sha256": "d5c6d9b459bfdf9dd98db7acd9980352f020a7987b03e44036f4057d722ed712"
+ },
+ "compiler_report": {
+  "trained": {
+   "path": "dist/ShaperNet.otf",
+   "glyphs": 878,
+   "lookups": 779,
+   "main_lookups": 7,
+   "vocab_words": 16000,
+   "tokenizer_subtables": 12,
+   "transition_rules": 66306,
+   "readout_rules": 3746,
+   "word_channels": 2,
+   "heads": [
+    [
+     "A",
+     128,
+     "W0"
+    ],
+    [
+     "B",
+     128,
+     "W1"
+    ]
+   ],
+   "feature": "ccmp",
+   "build_s": 0.14,
+   "save_s": 1.32
+  },
+  "control": {
+   "path": "dist/ShaperNet-RandomControl.otf",
+   "glyphs": 878,
+   "lookups": 779,
+   "main_lookups": 7,
+   "vocab_words": 16000,
+   "tokenizer_subtables": 12,
+   "transition_rules": 66306,
+   "readout_rules": 8190,
+   "word_channels": 2,
+   "heads": [
+    [
+     "A",
+     128,
+     "W0"
+    ],
+    [
+     "B",
+     128,
+     "W1"
+    ]
+   ],
+   "feature": "ccmp",
+   "build_s": 0.14,
+   "save_s": 1.61
+  }
+ },
+ "demo_page": {
+  "file": "../demo/index.html",
+  "bytes": 4049,
+  "script_tags": 0,
+  "inline_event_handlers": 0,
+  "javascript_urls": 0,
+  "external_resources": [],
+  "wasm_mentions_in_markup": 1,
+  "embedded_objects": 0,
+  "javascript_bytes": 0,
+  "zero_js": true
+ },
+ "model": {
+  "training": {
+   "args": {
+    "name": "h1",
+    "w_levels": "4,4,4,4",
+    "a_levels": "16,8",
+    "b_levels": "0",
+    "heads": 2,
+    "vocab": 16000,
+    "hidden": 192,
+    "epochs": 30,
+    "steps_per_epoch": 500,
+    "batch": 512,
+    "lr": 0.002,
+    "wd": 0.0,
+    "pool": 1200000,
+    "pool_frac": 0.7,
+    "teacher_weight": 0.5,
+    "word_dropout": 0.03,
+    "noise": 1.0,
+    "noise_hold": 0.5,
+    "noise_end": 0.8,
+    "max_len": 56,
+    "diagnostic_no_tables": false,
+    "seed": 0,
+    "device": "cpu"
+   },
+   "dev_acc": 0.8635321100917431,
+   "epoch": 25,
+   "vocab_size": 16000,
+   "net_vs_tables_agreement_dev": 1.0,
+   "grids": {
+    "W": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "A": [
+     16,
+     8
+    ],
+    "B": null
+   }
+  },
+  "vocabulary": {
+   "words": 16000,
+   "word_channels": 2,
+   "word_classes_per_channel": [
+    256,
+    256
+   ],
+   "word_classes_used_per_channel": [
+    136,
+    133
+   ],
+   "distinct_word_class_tuples": 2203,
+   "token_oov_rate": {
+    "dev": 0.04883581292948162,
+    "test": 0.047529685831688616
+   },
+   "type_oov_rate_test": 0.20098465102809152
+  },
+  "state_machine": {
+   "heads": [
+    {
+     "name": "A",
+     "states": 128,
+     "reads": "W0",
+     "table_entries": 32896
+    },
+    {
+     "name": "B",
+     "states": 128,
+     "reads": "W1",
+     "table_entries": 32896
+    }
+   ],
+   "readout_inputs": [
+    "A",
+    "B"
+   ],
+   "joint_state_space": 16384,
+   "reachable_states": {
+    "A": 128,
+    "B": 128
+   }
+  },
+  "teacher": {
+   "teacher": "textattack/roberta-base-SST-2",
+   "teacher_dev_acc": 0.9426605504587156,
+   "pool": 1142804,
+   "train": 67347
+  }
+ },
+ "accuracy_tables": {
+  "shapernet_reference": {
+   "train": 0.9391064189941646,
+   "dev": 0.8635321100917431,
+   "test": 0.8583196046128501
+  },
+  "baselines": {
+   "majority_class": {
+    "dev": 0.5091743119266054,
+    "test": 0.49917627677100496
+   },
+   "handwritten_keyword_fsm": {
+    "dev": 0.588302752293578,
+    "test": 0.5908841295991214
+   },
+   "handwritten_keyword_fsm_with_negation": {
+    "dev": 0.5963302752293578,
+    "test": 0.5958264689730917
+   },
+   "_lexicon_size": {
+    "positive": 64,
+    "negative": 65,
+    "negators": 23
+   },
+   "unigram_naive_bayes": {
+    "dev": 0.805045871559633,
+    "test": 0.8248215266337178,
+    "features": 14099
+   },
+   "unigram_logreg": {
+    "dev": 0.8165137614678899,
+    "test": 0.8176825919824272,
+    "features": 14099
+   },
+   "bigram_logreg": {
+    "dev": 0.8279816513761468,
+    "test": 0.829763866007688,
+    "features": 81731
+   },
+   "unigram_logreg_font_vocab": {
+    "dev": 0.8153669724770642,
+    "test": 0.8193300384404174,
+    "features": 16000
+   },
+   "unigram_logreg_plus_teacher_data": {
+    "dev": 0.8428899082568807,
+    "test": 0.8456891817682592,
+    "features": 85172,
+    "extra_sentences": 1142804
+   }
+  },
+  "controls_same_shape": {
+   "untrained_random_tables": {
+    "test_mean": 0.49170785282811647,
+    "test_min": 0.47611202635914335,
+    "test_max": 0.500274574409665,
+    "dev_mean": 0.4905963302752293,
+    "seeds": 5
+   },
+   "random_tables_trained_readout": {
+    "test_mean": 0.5056562328390994,
+    "test_min": 0.4876441515650741,
+    "test_max": 0.5178473366282262,
+    "dev_mean": 0.49839449541284403,
+    "seeds": 5
+   },
+   "trained_word_classes_random_transitions_trained_readout": {
+    "test_mean": 0.5079626578802856,
+    "test_min": 0.4975288303130148,
+    "test_max": 0.5238879736408567,
+    "dev_mean": 0.5128440366972477,
+    "seeds": 5
+   },
+   "random_word_classes_trained_transitions_trained_readout": {
+    "test_mean": 0.5186161449752883,
+    "test_min": 0.514003294892916,
+    "test_max": 0.527732015376167,
+    "dev_mean": 0.5137614678899083,
+    "seeds": 5
+   }
+  },
+  "order_ablation_test": {
+   "accuracy_original_order": 0.8583196046128501,
+   "accuracy_shuffled_words_mean_of_5": 0.8162548050521693,
+   "accuracy_shuffled_words_runs": [
+    0.8248215266337178,
+    0.8220757825370676,
+    0.8023064250411862,
+    0.8127402526084568,
+    0.8193300384404174
+   ],
+   "final_state_changes_when_shuffled_pct": 95.71663920922569,
+   "label_changes_when_shuffled_pct": 10.159253157605711
+  },
+  "significance_test": {
+   "n": 1821,
+   "correct": 1563,
+   "accuracy_wilson95": [
+    0.841547403119944,
+    0.8735831594450479
+   ],
+   "mcnemar_vs": {
+    "handwritten_keyword_fsm": {
+     "ours_only_correct": 603,
+     "other_only_correct": 116,
+     "p_value": 3.459406840632775e-80
+    },
+    "handwritten_keyword_fsm_with_negation": {
+     "ours_only_correct": 595,
+     "other_only_correct": 117,
+     "p_value": 6.579844226446756e-78
+    },
+    "unigram_naive_bayes": {
+     "ours_only_correct": 175,
+     "other_only_correct": 114,
+     "p_value": 0.0003982270779613382
+    },
+    "unigram_logreg": {
+     "ours_only_correct": 159,
+     "other_only_correct": 85,
+     "p_value": 2.5048285005806802e-06
+    },
+    "bigram_logreg": {
+     "ours_only_correct": 160,
+     "other_only_correct": 108,
+     "p_value": 0.0017849283466971832
+    },
+    "unigram_logreg_font_vocab": {
+     "ours_only_correct": 157,
+     "other_only_correct": 86,
+     "p_value": 6.156603505226206e-06
+    },
+    "unigram_logreg_plus_teacher_data": {
+     "ours_only_correct": 109,
+     "other_only_correct": 86,
+     "p_value": 0.11492185091455365
+    }
+   }
+  }
+ },
+ "data": {
+  "train": 67347,
+  "dev": 872,
+  "test": 1821,
+  "train_removed_exact_duplicates_of_heldout": 2,
+  "dev_test_overlap": 0
+ },
+ "environment": {
+  "machine": "Apple M5 Pro",
+  "macos": "27.0.1",
+  "python": "3.12.15"
+ },
+ "float_gru_reference_not_compilable": {
+  "dev": 0.875,
+  "test": 0.8802855573860516,
+  "epoch": 6,
+  "model": "float GRU, 64-d embeddings, 128-d hidden state, vocab 16000"
+ },
+ "model_selection_dev_only": {
+  "rule": "the shipped model is the compilable run with the highest dev accuracy; the test split was not used for selection",
+  "dev_examples": 872,
+  "dev_standard_error_pp": 1.18,
+  "selected": "h1",
+  "runs": {
+   "p1": {
+    "config": "stacked A(8,4,4)=128 -> B(16,8)=128, 20 epochs",
+    "epochs_run": 20,
+    "best_dev_accuracy": 0.8475,
+    "best_epoch": 18,
+    "last_dev_accuracy": 0.844
+   },
+   "p2": {
+    "config": "single head 128 states, 20 epochs",
+    "epochs_run": 20,
+    "best_dev_accuracy": 0.8486,
+    "best_epoch": 11,
+    "last_dev_accuracy": 0.8372
+   },
+   "p3": {
+    "config": "stacked A(8,8,4)=256 -> B(16,16)=256, 20 epochs",
+    "epochs_run": 20,
+    "best_dev_accuracy": 0.8532,
+    "best_epoch": 18,
+    "last_dev_accuracy": 0.8429
+   },
+   "q1": {
+    "config": "single head 256 states, 20 epochs",
+    "epochs_run": 20,
+    "best_dev_accuracy": 0.8475,
+    "best_epoch": 16,
+    "last_dev_accuracy": 0.8349
+   },
+   "q2": {
+    "config": "single head 128 states, 40 epochs, pool share 0.7",
+    "epochs_run": 40,
+    "best_dev_accuracy": 0.8589,
+    "best_epoch": 20,
+    "last_dev_accuracy": 0.8475
+   },
+   "q3": {
+    "config": "single head 128 states, vocabulary 24000 (stopped early)",
+    "epochs_run": 19,
+    "best_dev_accuracy": 0.844,
+    "best_epoch": 16,
+    "last_dev_accuracy": 0.8417
+   },
+   "q4": {
+    "config": "single head 128 states, 512 word classes (stopped early)",
+    "epochs_run": 19,
+    "best_dev_accuracy": 0.8532,
+    "best_epoch": 18,
+    "last_dev_accuracy": 0.8532
+   },
+   "h1": {
+    "config": "two parallel heads 128+128 states, 2x256 word classes, 30 epochs, pool share 0.7",
+    "epochs_run": 30,
+    "best_dev_accuracy": 0.8635,
+    "best_epoch": 25,
+    "last_dev_accuracy": 0.844
+   },
+   "h2": {
+    "config": "two parallel heads 64+64 states, 2x64 word classes, 30 epochs, pool share 0.7",
+    "epochs_run": 30,
+    "best_dev_accuracy": 0.8578,
+    "best_epoch": 20,
+    "last_dev_accuracy": 0.8532
+   },
+   "h3": {
+    "config": "two parallel heads 128+128 states, 2x256 word classes, 30 epochs, pool share 0.5, seed 1",
+    "epochs_run": 30,
+    "best_dev_accuracy": 0.8612,
+    "best_epoch": 23,
+    "last_dev_accuracy": 0.8601
+   },
+   "c1": {
+    "config": "diagnostic, not compilable: near-continuous word vectors and state (stopped early)",
+    "epochs_run": 14,
+    "best_dev_accuracy": 0.8521,
+    "best_epoch": 11,
+    "last_dev_accuracy": 0.8498
+   },
+   "c2": {
+    "config": "diagnostic, not compilable: near-continuous word vectors, 128 states (stopped early)",
+    "epochs_run": 14,
+    "best_dev_accuracy": 0.8544,
+    "best_epoch": 10,
+    "last_dev_accuracy": 0.8417
+   },
+   "c3": {
+    "config": "diagnostic, not compilable: 256 word classes, near-continuous state (stopped early)",
+    "epochs_run": 14,
+    "best_dev_accuracy": 0.8555,
+    "best_epoch": 12,
+    "last_dev_accuracy": 0.8521
+   }
+  },
+  "note": "during pipeline debugging the test accuracy of run p2 (0.8424) was printed once by evaluate.py; it was not used for selection"
+ },
+ "option_b_autocomplete_feasibility": {
+  "alphabet_size": 30,
+  "heldout": "SST test sentences (unseen)",
+  "ngram": {
+   "1": {
+    "bits_per_char": 4.267607609141622,
+    "contexts": 1
+   },
+   "2": {
+    "bits_per_char": 3.5398246603150882,
+    "contexts": 30
+   },
+   "3": {
+    "bits_per_char": 2.9545919796484075,
+    "contexts": 834
+   },
+   "4": {
+    "bits_per_char": 2.4345978345553783,
+    "contexts": 10531
+   },
+   "5": {
+    "bits_per_char": 2.1316026297613226,
+    "contexts": 57363
+   }
+  },
+  "automaton": {
+   "states": 1024,
+   "states_used": 909,
+   "transition_rules": 30720,
+   "bits_per_char": 2.9162973288510337,
+   "samples_looping_within_60_chars": 12
+  },
+  "samples": [
+   {
+    "prefix": "no movement, no yuks,",
+    "automaton": " the some the some the some the some the some the some the s",
+    "automaton_loop_period": 9,
+    "ngram3": " and the the the the the the the the the the the the the the",
+    "ngram5": " and the story is a strange the story is a strange the story"
+   },
+   {
+    "prefix": "a gob of drivel so sickly sweet, even the eager consumers of moor",
+    "automaton": "e the some the some the some the some the some the some the ",
+    "automaton_loop_period": 9,
+    "ngram3": " the the the the the the the the the the the the the the the",
+    "ngram5": "e the story is a strange the story is a strange the story is"
+   },
+   {
+    "prefix": "gangs of new york is an unapologetic mess, whose only savin",
+    "automaton": "g the some the some the some the some the some the some the ",
+    "automaton_loop_period": 9,
+    "ngram3": "g the the the the the the the the the the the the the the th",
+    "ngram5": "g the story is a strange the story is a strange the story is"
+   },
+   {
+    "prefix": "we never really feel involved with the story, as ",
+    "automaton": "the some the some the some the some the some the some the so",
+    "automaton_loop_period": 9,
+    "ngram3": "and the the the the the the the the the the the the the the ",
+    "ngram5": "a strange the story is a strange the story is a strange the "
+   },
+   {
+    "prefix": "this is one of pol",
+    "automaton": "e the some the some the some the some the some the some the ",
+    "automaton_loop_period": 9,
+    "ngram3": "e the the the the the the the the the the the the the the th",
+    "ngram5": "ice the story is a strange the story is a strange the story "
+   },
+   {
+    "prefix": "take care of my cat offers a refreshi",
+    "automaton": "ch the some the some the some the some the some the some the",
+    "automaton_loop_period": 9,
+    "ngram3": "s and the the the the the the the the the the the the the th",
+    "ngram5": "ng the story is a strange the story is a strange the story i"
+   },
+   {
+    "prefix": "acting, particularly by tambor, almost makes never again worthwhi",
+    "automaton": "ch the some the some the some the some the some the some the",
+    "automaton_loop_period": 9,
+    "ngram3": "s and the the the the the the the the the the the the the th",
+    "ngram5": "le to the story is a strange the story is a strange the stor"
+   },
+   {
+    "prefix": "the movie exists for its socc",
+    "automaton": "ene the some the some the some the some the some the some th",
+    "automaton_loop_period": 9,
+    "ngram3": "e the the the the the the the the the the the the the the th",
+    "ngram5": "er and the story is a strange the story is a strange the sto"
+   },
+   {
+    "prefix": "arnold's jump from little screen to big w",
+    "automaton": "as the some the some the some the some the some the some the",
+    "automaton_loop_period": 9,
+    "ngram3": "as and the the the the the the the the the the the the the t",
+    "ngram5": "as a strange the story is a strange the story is a strange t"
+   },
+   {
+    "prefix": "if this holiday movie is supposed to be a gift, somebody unwrapped it e",
+    "automaton": "ver the some the some the some the some the some the some th",
+    "automaton_loop_period": 9,
+    "ngram3": "ver the the the the the the the the the the the the the the ",
+    "ngram5": "ver see the story is a strange the story is a strange the st"
+   },
+   {
+    "prefix": "jason x has cheesy effects and a hoary plot, but its mac",
+    "automaton": "t the some the some the some the some the some the some the ",
+    "automaton_loop_period": 9,
+    "ngram3": "tion the the the the the the the the the the the the the the",
+    "ngram5": "hing the story is a strange the story is a strange the story"
+   },
+   {
+    "prefix": "even as lame horror fl",
+    "automaton": "ay the some the some the some the some the some the some the",
+    "automaton_loop_period": 9,
+    "ngram3": "ike the the the the the the the the the the the the the the ",
+    "ngram5": "ick and the story is a strange the story is a strange the st"
+   }
+  ]
+ },
+ "browser_snapshots": [
+  {
+   "engine": "WebKit",
+   "javascript_enabled": false,
+   "png": "artifacts/demo_webkit_nojs.png",
+   "pixels": [
+    1240,
+    1040
+   ]
+  },
+  {
+   "engine": "Google Chrome headless (Blink + HarfBuzz)",
+   "version": "Chrome/159.0.8154.108",
+   "javascript_enabled": false,
+   "how": "DevTools Emulation.setScriptExecutionDisabled(true)",
+   "png": "artifacts/demo_chrome_nojs.png",
+   "pixels": [
+    1240,
+    1040
+   ]
+  },
+  {
+   "engine": "AppKit NSTextView",
+   "textkit2": true,
+   "font": "ShaperNet-Regular",
+   "lines": 12,
+   "png": "artifacts/textkit_nstextview.png"
+  },
+  {
+   "engine": "hb-view (hb-view (HarfBuzz) 15.2.0)",
+   "png": "artifacts/harfbuzz_hbview.png"
+  }
+ ],
+ "rendered_badges_read_back_from_png": [
+  {
+   "png": "demo_webkit_nojs.png",
+   "image_size": [
+    1240,
+    1040
+   ],
+   "badges_found": 15,
+   "badges_expected": 15,
+   "sequence_matches_reference": true,
+   "got": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ],
+   "expected": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ]
+  },
+  {
+   "png": "demo_chrome_nojs.png",
+   "image_size": [
+    1240,
+    1040
+   ],
+   "badges_found": 15,
+   "badges_expected": 15,
+   "sequence_matches_reference": true,
+   "got": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ],
+   "expected": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ]
+  },
+  {
+   "png": "textkit_nstextview.png",
+   "image_size": [
+    1100,
+    542
+   ],
+   "badges_found": 12,
+   "badges_expected": 12,
+   "sequence_matches_reference": true,
+   "got": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ],
+   "expected": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ]
+  },
+  {
+   "png": "harfbuzz_hbview.png",
+   "image_size": [
+    1660,
+    576
+   ],
+   "badges_found": 12,
+   "badges_expected": 12,
+   "sequence_matches_reference": true,
+   "got": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ],
+   "expected": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ]
+  }
+ ]
+}

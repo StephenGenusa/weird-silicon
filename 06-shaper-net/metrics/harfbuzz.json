@@ -1,0 +1,83 @@
+{
+ "font": "ShaperNet.otf",
+ "hb_shape_version": "hb-shape (HarfBuzz) 15.2.0",
+ "uharfbuzz_harfbuzz_version": "15.0.0",
+ "data": {
+  "train": 67347,
+  "dev": 872,
+  "test": 1821,
+  "train_removed_exact_duplicates_of_heldout": 2,
+  "dev_test_overlap": 0
+ },
+ "splits": {
+  "dev": {
+   "split": "dev",
+   "n": 872,
+   "reference_accuracy": 0.8635321100917431,
+   "hb_shape_cli": {
+    "exact_glyph_sequence_match": 872,
+    "label_match_with_reference": 872,
+    "n": 872,
+    "agreement_pct": 100.0,
+    "accuracy_from_shaper": 0.8635321100917431,
+    "no_badge": 0
+   },
+   "harfbuzz_lib": {
+    "exact_glyph_sequence_match": 872,
+    "label_match_with_reference": 872,
+    "n": 872,
+    "agreement_pct": 100.0,
+    "accuracy_from_shaper": 0.8635321100917431,
+    "no_badge": 0
+   },
+   "stress_variants": {
+    "n": 4360,
+    "exact_glyph_sequence_match": 4360,
+    "agreement_pct": 100.0
+   },
+   "throughput": {
+    "harfbuzz_lib_inputs_per_s": 7153.989863999476,
+    "harfbuzz_lib_ms_per_input": 0.13978213822083116,
+    "harfbuzz_lib_chars_per_s": 753827.0695684953,
+    "hb_shape_cli_wall_s_incl_startup": 0.26797345792874694,
+    "hb_shape_cli_inputs_per_s_incl_startup": 3254.053616876718,
+    "avg_chars_per_input": 105.37155963302752
+   }
+  },
+  "test": {
+   "split": "test",
+   "n": 1821,
+   "reference_accuracy": 0.8583196046128501,
+   "hb_shape_cli": {
+    "exact_glyph_sequence_match": 1821,
+    "label_match_with_reference": 1821,
+    "n": 1821,
+    "agreement_pct": 100.0,
+    "accuracy_from_shaper": 0.8583196046128501,
+    "no_badge": 0
+   },
+   "harfbuzz_lib": {
+    "exact_glyph_sequence_match": 1821,
+    "label_match_with_reference": 1821,
+    "n": 1821,
+    "agreement_pct": 100.0,
+    "accuracy_from_shaper": 0.8583196046128501,
+    "no_badge": 0
+   },
+   "stress_variants": {
+    "n": 9105,
+    "exact_glyph_sequence_match": 9105,
+    "agreement_pct": 100.0
+   },
+   "throughput": {
+    "harfbuzz_lib_inputs_per_s": 8332.36814342701,
+    "harfbuzz_lib_ms_per_input": 0.12001390034462776,
+    "harfbuzz_lib_chars_per_s": 862676.9333074506,
+    "hb_shape_cli_wall_s_incl_startup": 0.4934101668186486,
+    "hb_shape_cli_inputs_per_s_incl_startup": 3690.6414226144293,
+    "avg_chars_per_input": 103.53322350356947
+   }
+  }
+ },
+ "all_exact": true
+}

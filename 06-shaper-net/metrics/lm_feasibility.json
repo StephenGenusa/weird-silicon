@@ -1,0 +1,119 @@
+{
+ "alphabet_size": 30,
+ "heldout": "SST test sentences (unseen)",
+ "ngram": {
+  "1": {
+   "bits_per_char": 4.267607609141622,
+   "contexts": 1
+  },
+  "2": {
+   "bits_per_char": 3.5398246603150882,
+   "contexts": 30
+  },
+  "3": {
+   "bits_per_char": 2.9545919796484075,
+   "contexts": 834
+  },
+  "4": {
+   "bits_per_char": 2.4345978345553783,
+   "contexts": 10531
+  },
+  "5": {
+   "bits_per_char": 2.1316026297613226,
+   "contexts": 57363
+  }
+ },
+ "automaton": {
+  "states": 1024,
+  "states_used": 909,
+  "transition_rules": 30720,
+  "bits_per_char": 2.9162973288510337,
+  "samples_looping_within_60_chars": 12
+ },
+ "samples": [
+  {
+   "prefix": "no movement, no yuks,",
+   "automaton": " the some the some the some the some the some the some the s",
+   "automaton_loop_period": 9,
+   "ngram3": " and the the the the the the the the the the the the the the",
+   "ngram5": " and the story is a strange the story is a strange the story"
+  },
+  {
+   "prefix": "a gob of drivel so sickly sweet, even the eager consumers of moor",
+   "automaton": "e the some the some the some the some the some the some the ",
+   "automaton_loop_period": 9,
+   "ngram3": " the the the the the the the the the the the the the the the",
+   "ngram5": "e the story is a strange the story is a strange the story is"
+  },
+  {
+   "prefix": "gangs of new york is an unapologetic mess, whose only savin",
+   "automaton": "g the some the some the some the some the some the some the ",
+   "automaton_loop_period": 9,
+   "ngram3": "g the the the the the the the the the the the the the the th",
+   "ngram5": "g the story is a strange the story is a strange the story is"
+  },
+  {
+   "prefix": "we never really feel involved with the story, as ",
+   "automaton": "the some the some the some the some the some the some the so",
+   "automaton_loop_period": 9,
+   "ngram3": "and the the the the the the the the the the the the the the ",
+   "ngram5": "a strange the story is a strange the story is a strange the "
+  },
+  {
+   "prefix": "this is one of pol",
+   "automaton": "e the some the some the some the some the some the some the ",
+   "automaton_loop_period": 9,
+   "ngram3": "e the the the the the the the the the the the the the the th",
+   "ngram5": "ice the story is a strange the story is a strange the story "
+  },
+  {
+   "prefix": "take care of my cat offers a refreshi",
+   "automaton": "ch the some the some the some the some the some the some the",
+   "automaton_loop_period": 9,
+   "ngram3": "s and the the the the the the the the the the the the the th",
+   "ngram5": "ng the story is a strange the story is a strange the story i"
+  },
+  {
+   "prefix": "acting, particularly by tambor, almost makes never again worthwhi",
+   "automaton": "ch the some the some the some the some the some the some the",
+   "automaton_loop_period": 9,
+   "ngram3": "s and the the the the the the the the the the the the the th",
+   "ngram5": "le to the story is a strange the story is a strange the stor"
+  },
+  {
+   "prefix": "the movie exists for its socc",
+   "automaton": "ene the some the some the some the some the some the some th",
+   "automaton_loop_period": 9,
+   "ngram3": "e the the the the the the the the the the the the the the th",
+   "ngram5": "er and the story is a strange the story is a strange the sto"
+  },
+  {
+   "prefix": "arnold's jump from little screen to big w",
+   "automaton": "as the some the some the some the some the some the some the",
+   "automaton_loop_period": 9,
+   "ngram3": "as and the the the the the the the the the the the the the t",
+   "ngram5": "as a strange the story is a strange the story is a strange t"
+  },
+  {
+   "prefix": "if this holiday movie is supposed to be a gift, somebody unwrapped it e",
+   "automaton": "ver the some the some the some the some the some the some th",
+   "automaton_loop_period": 9,
+   "ngram3": "ver the the the the the the the the the the the the the the ",
+   "ngram5": "ver see the story is a strange the story is a strange the st"
+  },
+  {
+   "prefix": "jason x has cheesy effects and a hoary plot, but its mac",
+   "automaton": "t the some the some the some the some the some the some the ",
+   "automaton_loop_period": 9,
+   "ngram3": "tion the the the the the the the the the the the the the the",
+   "ngram5": "hing the story is a strange the story is a strange the story"
+  },
+  {
+   "prefix": "even as lame horror fl",
+   "automaton": "ay the some the some the some the some the some the some the",
+   "automaton_loop_period": 9,
+   "ngram3": "ike the the the the the the the the the the the the the the ",
+   "ngram5": "ick and the story is a strange the story is a strange the st"
+  }
+ ]
+}

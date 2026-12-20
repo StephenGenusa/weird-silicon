@@ -1,0 +1,81 @@
+{
+ "snapshots": [
+  {
+   "png": "textkit_nstextview.png",
+   "image_size": [
+    1100,
+    542
+   ],
+   "badges_found": 12,
+   "badges_expected": 12,
+   "sequence_matches_reference": true,
+   "got": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ],
+   "expected": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ]
+  },
+  {
+   "png": "harfbuzz_hbview.png",
+   "image_size": [
+    1660,
+    576
+   ],
+   "badges_found": 12,
+   "badges_expected": 12,
+   "sequence_matches_reference": true,
+   "got": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ],
+   "expected": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ]
+  }
+ ],
+ "all_match": true
+}

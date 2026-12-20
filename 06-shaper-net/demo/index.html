@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShaperNet: a neural network inside a font</title>
+<style>
+@font-face { font-family: "ShaperNet"; src: url("ShaperNet.otf") format("opentype"); }
+:root { color-scheme: light; }
+body { margin: 0; background: #f6f5f1; color: #1b1c1f;
+       font: 16px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 28px 48px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+p { margin: 6px 0 14px; max-width: 74ch; }
+code { background: #e9e7df; padding: 1px 5px; border-radius: 4px; }
+textarea, .line { font-family: "ShaperNet", monospace; font-size: 26px; line-height: 1.6;
+                 white-space: pre; overflow-x: auto; }
+textarea { display: block; box-sizing: border-box; width: 100%; height: 150px; padding: 14px 16px;
+           border: 2px solid #1b1c1f; border-radius: 8px; background: #fff; color: #1b1c1f; resize: vertical; }
+h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; margin: 28px 0 8px; color: #5a5c63; }
+table { border-collapse: collapse; width: 100%; }
+td { padding: 5px 0; vertical-align: middle; border-top: 1px solid #dcd9cf; }
+td.gold { width: 92px; font-size: 13px; color: #5a5c63; white-space: nowrap; }
+td.gold b { color: #1b1c1f; }
+.line { font-size: 20px; }
+small { color: #5a5c63; }
+</style>
+</head>
+<body>
+<main>
+<h1>ShaperNet: the font is the model</h1>
+<p>This page contains no JavaScript and no WebAssembly. The text box below is a plain
+<code>&lt;textarea&gt;</code> set in <code>ShaperNet.otf</code>. Type an English sentence about a film and
+finish it with <code>=&gt;</code>. The verdict badge is drawn by the font itself: a trained recurrent
+network with discrete states, compiled into OpenType <code>GSUB</code> substitution rules and executed
+by the text shaper of your browser or operating system.</p>
+<textarea wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off">no movement, no yuks, not much of anything. =&gt;
+this is one of polanski&#x27;s best films. =&gt;
+the movie exists for its soccer action and its fine acting. =&gt;
+</textarea>
+<p><small>Each line is judged on its own. Everything typed since the previous <code>=&gt;</code> on the
+same line is the input.</small></p>
+<h2>Held-out test sentences (never seen in training), judged by the font</h2>
+<table>
+<tr><td class="gold">gold: <b>NEG</b></td><td><div class="line">no movement, no yuks, not much of anything. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>POS</b></td><td><div class="line">this is one of polanski&#x27;s best films. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>POS</b></td><td><div class="line">the movie exists for its soccer action and its fine acting. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>NEG</b></td><td><div class="line">even as lame horror flicks go, this is lame. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>POS</b></td><td><div class="line">most new movies have a bright sheen. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>POS</b></td><td><div class="line">nicely serves as an examination of a society in transition. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>POS</b></td><td><div class="line">as a singular character study, it&#x27;s perfect. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>NEG</b></td><td><div class="line">i don&#x27;t have an i am sam clue. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>NEG</b></td><td><div class="line">the thrill is (long) gone. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>POS</b></td><td><div class="line">much monkeyfun for all. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>POS</b></td><td><div class="line">much of the way, though, this is a refreshingly novel ride. =&gt;</div></td></tr>
+<tr><td class="gold">gold: <b>NEG</b></td><td><div class="line">... the sum of the parts equals largely a confused mediocrity. =&gt;</div></td></tr>
+</table>
+</main>
+</body>
+</html>

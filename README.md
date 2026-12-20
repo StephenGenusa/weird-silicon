@@ -4,21 +4,21 @@
 
 ### Neural Networks in Video Decoders, Page Tables, GPU Instruction Caches, and GF(2) Checksums.
 
-**Five working hardware-level AI experiments that hijack silicon blocks never meant for machine learning - plus one honest `NO-GO` experiment we killed when the numbers did not hold up.**  
-Compile a 32-layer CNN into a standard `.h264` video file (`0` residuals, `SM = 0%`). Fine-tune `Qwen3-8B` inside `18-23 KiB` Linux MMU page-table swaps (`0` weight bytes modified). Bake an entire classifier into `6,493` NVIDIA `LOP3.LUT` opcodes inside L1 I-cache (`0` bytes weight VRAM). Resurrect erased source code across `4.29B` combinations in `2.04 ms` via GF(2) CRC32 algebra. Drive a talking head at `7.4 kbps` with zero client AI.
+**Six working hardware-level AI experiments that hijack silicon and parsers never meant for machine learning - plus one honest `NO-GO` experiment we killed when the numbers did not hold up.**  
+Compile a 32-layer CNN into a standard `.h264` video file (`0` residuals, `SM = 0%`). Fine-tune `Qwen3-8B` inside `18-23 KiB` Linux MMU page-table swaps (`0` weight bytes modified). Bake an entire classifier into `6,493` NVIDIA `LOP3.LUT` opcodes inside L1 I-cache (`0` bytes weight VRAM). Resurrect erased source code across `4.29B` combinations in `2.04 ms` via GF(2) CRC32 algebra. Drive a talking head at `7.4 kbps` with zero client AI. Compile a trained sentiment RNN directly into a `1.27 MiB` `.otf` font (`85.83%` SST-2, zero JS, HarfBuzz = CoreText).
 
 [![Sister Repo: llm.asm](https://img.shields.io/badge/sister%20repo-alesha--pro%2Fllm.asm-38bdf8?style=flat-square)](https://github.com/alesha-pro/llm.asm)
 [![X / Twitter](https://img.shields.io/badge/X-@superalesha-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/superalesha)
-[![Experiments](https://img.shields.io/badge/experiments-5%20PASS%20%7C%201%20KILLED-4ade80?style=flat-square)](#the-five-experiments)
+[![Experiments](https://img.shields.io/badge/experiments-6%20PASS%20%7C%201%20KILLED-4ade80?style=flat-square)](#the-six-experiments)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-ef4444?style=flat-square)](LICENSE)
 
-[The 5 Experiments](#the-five-experiments) · [1-Command Quick Verify](#1-command-quick-verify-mac--linux-no-gpu-required) · [Architecture Map](#silicon-map) · [Killed Experiments (TEX-KAN)](#killed-experiments-tex-kan-no-go) · [Sister Repo: llm.asm](https://github.com/alesha-pro/llm.asm)
+[The 6 Experiments](#the-six-experiments) · [1-Command Quick Verify](#1-command-quick-verify-mac--linux-no-gpu-required) · [Architecture Map](#silicon-map) · [Killed Experiments (TEX-KAN)](#killed-experiments-tex-kan-no-go) · [Sister Repo: llm.asm](https://github.com/alesha-pro/llm.asm)
 
 </div>
 
 ---
 
-## The Five Experiments
+## The Six Experiments
 
 Every folder below contains the full reproducible source code, audit scripts, and lightweight demo artifacts so you can verify bit-exactness, zero residuals, and checksum recovery locally without retraining.
 
@@ -29,6 +29,7 @@ Every folder below contains the full reproducible source code, audit scripts, an
 | **03** | [**`03-lop3-net`**](03-lop3-net/) | NVIDIA SM86 `LOP3.LUT` opcodes + `128 KiB` L1 Instruction Cache | Compiles 3-input differentiable logic nets directly into **`6,493` `LOP3.LUT`** SASS instructions (`114.2 KiB <= 128 KiB`). **`0 B`** weight VRAM, **`0`** weight `LDG`, **`0`** spills, **`0.0%`** `dmon` DRAM BW. **`7.76B-8.73B samples/s`** peak (**`25.7x-119.8x`** vs C++ cuBLAS FP16), retaining **`98.8%-100.3%`** concurrent 256 MB LLM decode BW. | Inspect [`03-lop3-net/sass/`](03-lop3-net/sass/) (`cuobjdump -sass`) |
 | **04** | [**`04-lazarus-crc`**](04-lazarus-crc/) | GF(2) linear algebra over CRC32 + `Qwen2.5-Coder-1.5B` FIM beam search | Resurrects 4 zeroed code holes (`41-72` erased bytes) across `256^4 = 4.29B` joint neural candidates in **`2.04 ms`** native C++17 MITM search. **`12/14`** exact recovery on primary expressions (`3/14` dictionary) and **`9/14`** on random spans (`0/14` dictionary), **`cmp = 0`**, installable `.whl` proof included. | `python3 04-lazarus-crc/proof/replay.py` |
 | **05** | [**`05-codec-puppet`**](05-codec-puppet/) | Stock H.264 Baseline L3.0 decoder (CPU `h264` / NVDEC `h264_cuvid`) | Audio-driven talking head rendered purely via synthetic motion vectors over 2 `I_PCM` reference frames with **`0` client neural net**, **`0` video encoder**, and **`0` DCT residual bytes** (`450/450` P-frames `CBP = 0`). **`7.395 kbps`** P-frame bitrate (`32 B` median/frame), **`0`** diff CPU vs NVDEC across `44.4 MB`, mouth `r = 0.801`. | `python3 05-codec-puppet/verify_h264_puppet.py 05-codec-puppet/demo/puppet_demo.h264 --cpu-only` |
+| **06** | [**`06-shaper-net`**](06-shaper-net/) | OpenType `GSUB` text shaper (HarfBuzz / Apple CoreText) | 2-head discrete-state recurrent sentiment net compiled into `ShaperNet.otf` (`1.27 MiB`, `878` glyphs, `779` lookups, **`0` JS / WASM / SVG**). **`85.83%`** on `1,821` unseen SST-2 reviews (`47.61%` same-shape random control, `59.58%` keyword FSM), **`1,821/1,821`** exact glyph parity on HarfBuzz and CoreText, `8,332 inputs/s`. | `echo "a gorgeous, witty movie. =>" \| hb-shape 06-shaper-net/dist/ShaperNet.otf --no-positions --no-clusters` |
 
 ---
 
@@ -48,6 +49,9 @@ python3 04-lazarus-crc/proof/replay.py
 
 # 3. Audit all 450 zero-residual P-frames of the 7.4 kbps H.264 talking head
 python3 05-codec-puppet/verify_h264_puppet.py 05-codec-puppet/demo/puppet_demo.h264 --cpu-only
+
+# 4. Run a sentiment neural net inside your OpenType text shaper (zero JS, outputs badge.POS / badge.NEG)
+echo "a gorgeous, witty, seductive movie. =>" | hb-shape 06-shaper-net/dist/ShaperNet.otf --no-positions --no-clusters
 ```
 
 On Linux x86-64 with AVX2, also verify live `4-KiB` MMU page-table adapter switching in 2 seconds without downloading `Qwen3-8B`:
@@ -71,6 +75,7 @@ flowchart TB
     WS --> P3["03-lop3-net<br/>GPU SM86 L1 I-Cache + LOP3.LUT<br/>weights baked in imm8 -> 0 B VRAM, 0% DRAM BW"]
     WS --> P4["04-lazarus-crc<br/>GF(2) CRC32 Affine Algebra + FIM<br/>256^4 joint join in 2.04 ms -> bit-exact code repair"]
     WS --> P5["05-codec-puppet<br/>H.264 Motion Compensation Engine<br/>GRU -> raw MVs -> 7.4 kbps zero-client-AI avatar"]
+    WS --> P6["06-shaper-net<br/>OpenType GSUB Text Shaper (HarfBuzz / CoreText)<br/>1.27 MiB .otf -> 85.83% SST-2, 0 JS / WASM"]
 ```
 
 ---

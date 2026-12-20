@@ -1,0 +1,4 @@
+{"engine":"WebKit","javascript_enabled":false,"png":"artifacts/demo_webkit_nojs.png","pixels":[1240,1040]}
+{"engine": "Google Chrome headless (Blink + HarfBuzz)", "version": "Chrome/159.0.8154.108", "javascript_enabled": false, "how": "DevTools Emulation.setScriptExecutionDisabled(true)", "png": "artifacts/demo_chrome_nojs.png", "pixels": [1240, 1040]}
+{"engine":"AppKit NSTextView","textkit2":true,"font":"ShaperNet-Regular","lines":12,"png":"artifacts/textkit_nstextview.png"}
+{"engine":"hb-view (hb-view (HarfBuzz) 15.2.0)","png":"artifacts/harfbuzz_hbview.png"}
