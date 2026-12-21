@@ -1,0 +1,52 @@
+weird-silicon
+Copyright (c) 2026 Alexey Fateev (alesha-pro)
+https://github.com/alesha-pro/weird-silicon
+
+LICENSING HISTORY
+
+1. Initial release (MIT License)
+
+   The initial release commit (063d4e4), covering the experiments
+   01-silicon-bframe, 02-pte-tuning, 03-lop3-net, 04-lazarus-crc and
+   05-codec-puppet, was published under the MIT License. The original
+   MIT License text is reproduced at the end of this file. Copies of that
+   commit obtained under the MIT License remain governed by its terms.
+
+2. Current license (MIT + NO CLAUDE License, MITNC-1.0)
+
+   Starting with the commit that adds this NOTICE file, all work in
+   alesha-pro/weird-silicon, including all later changes and all upcoming
+   experiments, is licensed under the MIT + NO CLAUDE License (MITNC-1.0,
+   SPDX identifier: LicenseRef-MITNC-1.0). The full license text is in the
+   LICENSE file in the repository root. Reference text of the license:
+   https://github.com/the-shop/mitnc
+
+THIRD-PARTY DATA ATTRIBUTION
+
+   05-codec-puppet: evaluation used the GRID Audio-Visual Speech Corpus,
+   speaker s1 (CC-BY-4.0, Zenodo DOI 10.5281/zenodo.3625687). No
+   third-party dataset video or audio is redistributed in this repository.
+
+ORIGINAL MIT LICENSE TEXT (applies to the initial release commit 063d4e4)
+
+MIT License
+
+Copyright (c) 2026 alesha-pro
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

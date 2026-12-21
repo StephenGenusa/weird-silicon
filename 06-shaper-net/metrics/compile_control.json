@@ -1,0 +1,1 @@
+{"path": "dist/ShaperNet-RandomControl.otf", "glyphs": 878, "lookups": 779, "main_lookups": 7, "vocab_words": 16000, "tokenizer_subtables": 12, "transition_rules": 66306, "readout_rules": 8190, "word_channels": 2, "heads": [["A", 128, "W0"], ["B", 128, "W1"]], "feature": "ccmp", "build_s": 0.14, "save_s": 1.61}

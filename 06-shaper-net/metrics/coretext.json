@@ -1,0 +1,109 @@
+{
+ "font": "ShaperNet.otf",
+ "splits": {
+  "dev": {
+   "n": 872,
+   "exact_glyph_sequence_match": 872,
+   "agreement_pct": 100.0,
+   "label_match_with_reference": 872,
+   "accuracy_from_coretext": 0.8635321100917431,
+   "no_badge": 0,
+   "fonts_used_by_runs": [
+    "ShaperNet-Regular"
+   ],
+   "single_run_everywhere": true,
+   "stress_variants": {
+    "n": 4360,
+    "exact_glyph_sequence_match": 4360,
+    "agreement_pct": 100.0
+   },
+   "throughput": {
+    "inputs_per_s": 4350.272069507418,
+    "ms_per_input": 0.22987068027522936
+   },
+   "os": "Version 27.0.1 (Build 26A434)"
+  },
+  "test": {
+   "n": 1821,
+   "exact_glyph_sequence_match": 1821,
+   "agreement_pct": 100.0,
+   "label_match_with_reference": 1821,
+   "accuracy_from_coretext": 0.8583196046128501,
+   "no_badge": 0,
+   "fonts_used_by_runs": [
+    "ShaperNet-Regular"
+   ],
+   "single_run_everywhere": true,
+   "stress_variants": {
+    "n": 9105,
+    "exact_glyph_sequence_match": 9105,
+    "agreement_pct": 100.0
+   },
+   "throughput": {
+    "inputs_per_s": 3185.901648232813,
+    "ms_per_input": 0.31388288478857773
+   },
+   "os": "Version 27.0.1 (Build 26A434)",
+   "soft_wrap_probe": {
+    "column_width_pt": 700,
+    "font_size_pt": 32,
+    "paragraphs_wrapped_into_several_lines": 1718,
+    "of_those_identical_to_single_line_shaping": 0,
+    "of_those_same_badge": 941,
+    "single_line_paragraphs_identical": 103,
+    "single_line_paragraphs": 103
+   }
+  }
+ },
+ "png": [
+  {
+   "file": "coretext_0000.png",
+   "text": "no movement, no yuks, not much of anything. =>",
+   "gold": "NEG",
+   "font_says": "NEG"
+  },
+  {
+   "file": "coretext_0001.png",
+   "text": "a gob of drivel so sickly sweet, even the eager consumers of moore's pasteurized ditties will retch it up like rancid creme brulee. =>",
+   "gold": "NEG",
+   "font_says": "NEG"
+  },
+  {
+   "file": "coretext_0002.png",
+   "text": "gangs of new york is an unapologetic mess, whose only saving grace is that it ends by blowing just about everything up. =>",
+   "gold": "NEG",
+   "font_says": "NEG"
+  },
+  {
+   "file": "coretext_0003.png",
+   "text": "we never really feel involved with the story, as all of its ideas remain just that: abstract ideas. =>",
+   "gold": "NEG",
+   "font_says": "NEG"
+  },
+  {
+   "file": "coretext_0004.png",
+   "text": "this is one of polanski's best films. =>",
+   "gold": "POS",
+   "font_says": "POS"
+  },
+  {
+   "file": "coretext_0005.png",
+   "text": "take care of my cat offers a refreshingly different slice of asian cinema. =>",
+   "gold": "POS",
+   "font_says": "POS"
+  },
+  {
+   "file": "coretext_0006.png",
+   "text": "acting, particularly by tambor, almost makes \" never again \" worthwhile, but (writer/director) schaeffer should follow his titular advice =>",
+   "gold": "NEG",
+   "font_says": "NEG"
+  },
+  {
+   "file": "coretext_0007.png",
+   "text": "the movie exists for its soccer action and its fine acting. =>",
+   "gold": "POS",
+   "font_says": "POS"
+  }
+ ],
+ "all_exact": true
+}

@@ -1,0 +1,10 @@
+fonttools
+uharfbuzz
+numpy
+torch
+scikit-learn
+pyarrow
+transformers
+opentype-sanitizer
+pillow
+websocket-client

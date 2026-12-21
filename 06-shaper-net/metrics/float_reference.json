@@ -1,0 +1,6 @@
+{
+ "dev": 0.875,
+ "test": 0.8802855573860516,
+ "epoch": 6,
+ "model": "float GRU, 64-d embeddings, 128-d hidden state, vocab 16000"
+}

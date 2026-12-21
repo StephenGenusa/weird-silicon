@@ -1,0 +1,100 @@
+{
+ "rule": "the shipped model is the compilable run with the highest dev accuracy; the test split was not used for selection",
+ "dev_examples": 872,
+ "dev_standard_error_pp": 1.18,
+ "selected": "h1",
+ "runs": {
+  "p1": {
+   "config": "stacked A(8,4,4)=128 -> B(16,8)=128, 20 epochs",
+   "epochs_run": 20,
+   "best_dev_accuracy": 0.8475,
+   "best_epoch": 18,
+   "last_dev_accuracy": 0.844
+  },
+  "p2": {
+   "config": "single head 128 states, 20 epochs",
+   "epochs_run": 20,
+   "best_dev_accuracy": 0.8486,
+   "best_epoch": 11,
+   "last_dev_accuracy": 0.8372
+  },
+  "p3": {
+   "config": "stacked A(8,8,4)=256 -> B(16,16)=256, 20 epochs",
+   "epochs_run": 20,
+   "best_dev_accuracy": 0.8532,
+   "best_epoch": 18,
+   "last_dev_accuracy": 0.8429
+  },
+  "q1": {
+   "config": "single head 256 states, 20 epochs",
+   "epochs_run": 20,
+   "best_dev_accuracy": 0.8475,
+   "best_epoch": 16,
+   "last_dev_accuracy": 0.8349
+  },
+  "q2": {
+   "config": "single head 128 states, 40 epochs, pool share 0.7",
+   "epochs_run": 40,
+   "best_dev_accuracy": 0.8589,
+   "best_epoch": 20,
+   "last_dev_accuracy": 0.8475
+  },
+  "q3": {
+   "config": "single head 128 states, vocabulary 24000 (stopped early)",
+   "epochs_run": 19,
+   "best_dev_accuracy": 0.844,
+   "best_epoch": 16,
+   "last_dev_accuracy": 0.8417
+  },
+  "q4": {
+   "config": "single head 128 states, 512 word classes (stopped early)",
+   "epochs_run": 19,
+   "best_dev_accuracy": 0.8532,
+   "best_epoch": 18,
+   "last_dev_accuracy": 0.8532
+  },
+  "h1": {
+   "config": "two parallel heads 128+128 states, 2x256 word classes, 30 epochs, pool share 0.7",
+   "epochs_run": 30,
+   "best_dev_accuracy": 0.8635,
+   "best_epoch": 25,
+   "last_dev_accuracy": 0.844
+  },
+  "h2": {
+   "config": "two parallel heads 64+64 states, 2x64 word classes, 30 epochs, pool share 0.7",
+   "epochs_run": 30,
+   "best_dev_accuracy": 0.8578,
+   "best_epoch": 20,
+   "last_dev_accuracy": 0.8532
+  },
+  "h3": {
+   "config": "two parallel heads 128+128 states, 2x256 word classes, 30 epochs, pool share 0.5, seed 1",
+   "epochs_run": 30,
+   "best_dev_accuracy": 0.8612,
+   "best_epoch": 23,
+   "last_dev_accuracy": 0.8601
+  },
+  "c1": {
+   "config": "diagnostic, not compilable: near-continuous word vectors and state (stopped early)",
+   "epochs_run": 14,
+   "best_dev_accuracy": 0.8521,
+   "best_epoch": 11,
+   "last_dev_accuracy": 0.8498
+  },
+  "c2": {
+   "config": "diagnostic, not compilable: near-continuous word vectors, 128 states (stopped early)",
+   "epochs_run": 14,
+   "best_dev_accuracy": 0.8544,
+   "best_epoch": 10,
+   "last_dev_accuracy": 0.8417
+  },
+  "c3": {
+   "config": "diagnostic, not compilable: 256 word classes, near-continuous state (stopped early)",
+   "epochs_run": 14,
+   "best_dev_accuracy": 0.8555,
+   "best_epoch": 12,
+   "last_dev_accuracy": 0.8521
+  }
+ },
+ "note": "during pipeline debugging the test accuracy of run p2 (0.8424) was printed once by evaluate.py; it was not used for selection"
+}

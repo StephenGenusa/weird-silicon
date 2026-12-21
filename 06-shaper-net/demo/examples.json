@@ -1,0 +1,65 @@
+{
+ "source": "first 12 SST test sentences with at most 62 characters",
+ "examples": [
+  {
+   "text": "no movement, no yuks, not much of anything. =>",
+   "gold": "NEG",
+   "reference_model": "NEG"
+  },
+  {
+   "text": "this is one of polanski's best films. =>",
+   "gold": "POS",
+   "reference_model": "POS"
+  },
+  {
+   "text": "the movie exists for its soccer action and its fine acting. =>",
+   "gold": "POS",
+   "reference_model": "POS"
+  },
+  {
+   "text": "even as lame horror flicks go, this is lame. =>",
+   "gold": "NEG",
+   "reference_model": "NEG"
+  },
+  {
+   "text": "most new movies have a bright sheen. =>",
+   "gold": "POS",
+   "reference_model": "POS"
+  },
+  {
+   "text": "nicely serves as an examination of a society in transition. =>",
+   "gold": "POS",
+   "reference_model": "POS"
+  },
+  {
+   "text": "as a singular character study, it's perfect. =>",
+   "gold": "POS",
+   "reference_model": "POS"
+  },
+  {
+   "text": "i don't have an i am sam clue. =>",
+   "gold": "NEG",
+   "reference_model": "NEG"
+  },
+  {
+   "text": "the thrill is (long) gone. =>",
+   "gold": "NEG",
+   "reference_model": "NEG"
+  },
+  {
+   "text": "much monkeyfun for all. =>",
+   "gold": "POS",
+   "reference_model": "POS"
+  },
+  {
+   "text": "much of the way, though, this is a refreshingly novel ride. =>",
+   "gold": "POS",
+   "reference_model": "POS"
+  },
+  {
+   "text": "... the sum of the parts equals largely a confused mediocrity. =>",
+   "gold": "NEG",
+   "reference_model": "NEG"
+  }
+ ]
+}

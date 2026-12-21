@@ -1,0 +1,59 @@
+{
+ "font": "ShaperNet-RandomControl.otf",
+ "splits": {
+  "dev": {
+   "n": 872,
+   "exact_glyph_sequence_match": 872,
+   "agreement_pct": 100.0,
+   "label_match_with_reference": 872,
+   "accuracy_from_coretext": 0.4827981651376147,
+   "no_badge": 0,
+   "fonts_used_by_runs": [
+    "ShaperNetRandomControl-Regular"
+   ],
+   "single_run_everywhere": true,
+   "stress_variants": {
+    "n": 4360,
+    "exact_glyph_sequence_match": 4360,
+    "agreement_pct": 100.0
+   },
+   "throughput": {
+    "inputs_per_s": 3777.5715088958177,
+    "ms_per_input": 0.2647203362385321
+   },
+   "os": "Version 27.0.1 (Build 26A434)"
+  },
+  "test": {
+   "n": 1821,
+   "exact_glyph_sequence_match": 1821,
+   "agreement_pct": 100.0,
+   "label_match_with_reference": 1821,
+   "accuracy_from_coretext": 0.47611202635914335,
+   "no_badge": 0,
+   "fonts_used_by_runs": [
+    "ShaperNetRandomControl-Regular"
+   ],
+   "single_run_everywhere": true,
+   "stress_variants": {
+    "n": 9105,
+    "exact_glyph_sequence_match": 9105,
+    "agreement_pct": 100.0
+   },
+   "throughput": {
+    "inputs_per_s": 3581.2549920526367,
+    "ms_per_input": 0.27923172246018674
+   },
+   "os": "Version 27.0.1 (Build 26A434)",
+   "soft_wrap_probe": {
+    "column_width_pt": 700,
+    "font_size_pt": 32,
+    "paragraphs_wrapped_into_several_lines": 1718,
+    "of_those_identical_to_single_line_shaping": 0,
+    "of_those_same_badge": 724,
+    "single_line_paragraphs_identical": 103,
+    "single_line_paragraphs": 103
+   }
+  }
+ },
+ "all_exact": true
+}

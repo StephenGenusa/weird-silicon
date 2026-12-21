@@ -1,0 +1,93 @@
+{
+ "snapshots": [
+  {
+   "png": "demo_webkit_nojs.png",
+   "image_size": [
+    1240,
+    1040
+   ],
+   "badges_found": 15,
+   "badges_expected": 15,
+   "sequence_matches_reference": true,
+   "got": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ],
+   "expected": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ]
+  },
+  {
+   "png": "demo_chrome_nojs.png",
+   "image_size": [
+    1240,
+    1040
+   ],
+   "badges_found": 15,
+   "badges_expected": 15,
+   "sequence_matches_reference": true,
+   "got": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ],
+   "expected": [
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG",
+    "POS",
+    "POS",
+    "POS",
+    "NEG",
+    "NEG",
+    "POS",
+    "POS",
+    "NEG"
+   ]
+  }
+ ],
+ "all_match": true
+}
